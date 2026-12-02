@@ -16,7 +16,7 @@ namespace DotNetNuke.Web.Mvc.Framework
     public class ModuleDelegatingViewEngine : IViewEngine
     {
         private readonly IHostSettings hostSettings;
-        private readonly Dictionary<IView, IViewEngine> viewEngineMappings = new Dictionary<IView, IViewEngine>();
+        private readonly Dictionary<IView, IViewEngine> viewEngineMappings = new Dictionary<IView, IViewEngine>(1);
 
         /// <summary>Initializes a new instance of the <see cref="ModuleDelegatingViewEngine"/> class.</summary>
         [Obsolete("Deprecated in DotNetNuke 10.2.2. Please use overload with IHostSettings. Scheduled removal in v12.0.0.")]
