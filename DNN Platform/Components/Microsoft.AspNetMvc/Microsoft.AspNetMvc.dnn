@@ -1,4 +1,4 @@
-<dotnetnuke type="Package" version="5.0">
+﻿<dotnetnuke type="Package" version="5.0">
   <packages>
     <package name="DotNetNuke.AspNetMvc" type="Library" version="5.2.8">
       <friendlyName>ASP.NET MVC Components</friendlyName>
@@ -15,6 +15,11 @@
       <components>
         <component type="Assembly">
           <assemblies>
+            <assembly>
+              <path>bin</path>
+              <name>DotNetNuke.Web.MvcPipeline.dll</name>
+              <version>0.0.1.0</version>
+            </assembly>
             <assembly>
               <path>bin</path>
               <name>DotNetNuke.Web.Mvc.dll</name>
