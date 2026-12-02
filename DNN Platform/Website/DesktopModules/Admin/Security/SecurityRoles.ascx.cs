@@ -137,6 +137,9 @@ namespace DotNetNuke.Modules.Admin.Security
             }
         }
 
+        /// <summary>
+        /// Gets the role to manage.
+        /// </summary>
         protected RoleInfo Role
         {
             get
@@ -157,6 +160,9 @@ namespace DotNetNuke.Modules.Admin.Security
             }
         }
 
+        /// <summary>
+        /// Gets the user to manage.
+        /// </summary>
         protected UserInfo User
         {
             get
@@ -191,6 +197,9 @@ namespace DotNetNuke.Modules.Admin.Security
             }
         }
 
+        /// <summary>
+        /// Gets the page size to display.
+        /// </summary>
         protected int PageSize
         {
             get
@@ -200,6 +209,9 @@ namespace DotNetNuke.Modules.Admin.Security
             }
         }
 
+        /// <summary>
+        /// Gets or sets the ID of the selcted user.
+        /// </summary>
         protected int SelectedUserID
         {
             get
@@ -213,6 +225,9 @@ namespace DotNetNuke.Modules.Admin.Security
             }
         }
 
+        /// <summary>
+        /// Gets or sets the current page number.
+        /// </summary>
         protected int CurrentPage { get; set; }
 
         /// <summary>DataBind binds the data to the controls.</summary>
@@ -278,6 +293,11 @@ namespace DotNetNuke.Modules.Admin.Security
             return "<a href=\"" + Globals.LinkClick("userid=" + userID, this.TabId, this.ModuleId) + "\" class=\"CommandButton\">" + displayName + "</a>";
         }
 
+        /// <summary>
+        /// Handles the click event to delete a user.
+        /// </summary>
+        /// <param name="sender">The clicked element.</param>
+        /// <param name="e">The event details.</param>
         [SuppressMessage("StyleCop.CSharp.NamingRules", "SA1300:ElementMustBeginWithUpperCaseLetter", Justification = "Breaking Change")]
 
         // ReSharper disable once InconsistentNaming
@@ -380,6 +400,11 @@ namespace DotNetNuke.Modules.Admin.Security
             }
         }
 
+        /// <summary>
+        /// Handles custom data binding for the user roles.
+        /// </summary>
+        /// <param name="sender">The senderof the event.</param>
+        /// <param name="e">The event details.</param>
         [SuppressMessage("StyleCop.CSharp.NamingRules", "SA1300:ElementMustBeginWithUpperCaseLetter", Justification = "Breaking Change")]
 
         // ReSharper disable once InconsistentNaming
@@ -532,14 +557,21 @@ namespace DotNetNuke.Modules.Admin.Security
             this.ctlPagingControl.PageSize = this.PageSize;
             this.ctlPagingControl.CurrentPage = this.CurrentPage;
             this.ctlPagingControl.TabID = this.TabId;
-            this.ctlPagingControl.QuerystringParams = System.Web.HttpUtility.UrlDecode(string.Join("&", this.Request.QueryString.ToString().Split('&').
-                                                                        ToList().
-                                                                        Where(s => s.StartsWith("ctl", StringComparison.OrdinalIgnoreCase)
-                                                                            || s.StartsWith("mid", StringComparison.OrdinalIgnoreCase)
-                                                                            || s.StartsWith("RoleId", StringComparison.OrdinalIgnoreCase)
-                                                                            || s.StartsWith("UserId", StringComparison.OrdinalIgnoreCase)
-                                                                            || s.StartsWith("filter", StringComparison.OrdinalIgnoreCase)
-                                                                            || s.StartsWith("popUp", StringComparison.OrdinalIgnoreCase)).ToArray()));
+            string query = this.Request.Url.Query.TrimStart('?');
+            this.ctlPagingControl.QuerystringParams = string.Join(
+                "&",
+                query.Split(new[] { '&' }, StringSplitOptions.RemoveEmptyEntries)
+                    .Where(this.IsPagingQueryParameter));
+        }
+
+        private bool IsPagingQueryParameter(string parameter)
+        {
+            return parameter.StartsWith("ctl", StringComparison.OrdinalIgnoreCase)
+                || parameter.StartsWith("mid", StringComparison.OrdinalIgnoreCase)
+                || parameter.StartsWith("RoleId", StringComparison.OrdinalIgnoreCase)
+                || parameter.StartsWith("UserId", StringComparison.OrdinalIgnoreCase)
+                || parameter.StartsWith("filter", StringComparison.OrdinalIgnoreCase)
+                || parameter.StartsWith("popUp", StringComparison.OrdinalIgnoreCase);
         }
 
         private IList<UserRoleInfo> GetPagedDataSource()

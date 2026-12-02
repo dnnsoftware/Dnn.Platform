@@ -16,6 +16,9 @@ namespace DotNetNuke.Entities.Urls
     using DotNetNuke.Entities.Portals;
     using DotNetNuke.Entities.Tabs;
 
+    /// <summary>
+    /// Basic Friendly URL Provider.
+    /// </summary>
     internal class BasicFriendlyUrlProvider : FriendlyUrlProviderBase
     {
         private const string RegexMatchExpression = "[^a-zA-Z0-9 ]";
@@ -37,16 +40,25 @@ namespace DotNetNuke.Entities.Urls
             this.fileExtension = !string.IsNullOrEmpty(attributes["fileExtension"]) ? attributes["fileExtension"] : ".aspx";
         }
 
+        /// <summary>
+        /// Gets the file extension.
+        /// </summary>
         public string FileExtension
         {
             get { return this.fileExtension; }
         }
 
+        /// <summary>
+        /// Gets a value indicating whether to include the page name.
+        /// </summary>
         public bool IncludePageName
         {
             get { return this.includePageName; }
         }
 
+        /// <summary>
+        /// Gets the regex match.
+        /// </summary>
         public string RegexMatch
         {
             get { return this.regexMatch; }
@@ -94,6 +106,13 @@ namespace DotNetNuke.Entities.Urls
             }
 
             return friendlyPath;
+        }
+
+        private static string BuildNormalizedQueryPair(string key, string value)
+        {
+            var decodedKey = HttpUtility.UrlDecode(key) ?? string.Empty;
+            var decodedValue = HttpUtility.UrlDecode(value) ?? string.Empty;
+            return HttpUtility.UrlEncode(decodedKey) + "=" + HttpUtility.UrlEncode(decodedValue);
         }
 
         private static string CheckPathLength(string friendlyPath, string originalpath)
@@ -276,13 +295,14 @@ namespace DotNetNuke.Entities.Urls
                             else
                             {
                                 // Rewrite into URL, contains only alphanumeric and the % or space
+                                var queryPair = BuildNormalizedQueryPair(pair[0], pair[1]);
                                 if (string.IsNullOrEmpty(queryStringSpecialChars))
                                 {
-                                    queryStringSpecialChars = pair[0] + "=" + pair[1];
+                                    queryStringSpecialChars = queryPair;
                                 }
                                 else
                                 {
-                                    queryStringSpecialChars = queryStringSpecialChars + "&" + pair[0] + "=" + pair[1];
+                                    queryStringSpecialChars = queryStringSpecialChars + "&" + queryPair;
                                 }
 
                                 pathToAppend = string.Empty;
