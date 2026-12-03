@@ -3,7 +3,7 @@ export function canManageRoles(settings, user) {
 }
 
 export function canManagePortals(settings, user) {
-    return settings.isHost && !user.isSuperUser;
+    return settings.isHost && !user.isSuperUser && settings.portalCount > 1;
 }
 
 export function canManageProfile(settings) {
