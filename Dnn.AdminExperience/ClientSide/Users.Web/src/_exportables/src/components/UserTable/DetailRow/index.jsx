@@ -87,7 +87,7 @@ class DetailsRow extends Component {
         {
             actionIcons = actionIcons.concat([{
                 index: 7,
-                icon: SvgIcons.GlobalIcon,
+                icon: SvgIcons.SiteGroupIcon,
                 title: Localization.get("ManagePortals.title")
             }]);
         }
