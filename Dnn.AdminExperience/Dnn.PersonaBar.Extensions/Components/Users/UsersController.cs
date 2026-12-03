@@ -370,6 +370,67 @@ namespace Dnn.PersonaBar.Users.Components
         }
 
         /// <inheritdoc />
+        public IList<UserPortalDto> GetUserPortals(int userId, string keyword, out int total, int pageIndex = -1, int pageSize = -1)
+        {
+            var portals = PortalController.GetPortalsByUser(DataProvider.Instance(), userId)
+                .Cast<PortalInfo>()
+                .ToList();
+
+            if (!string.IsNullOrEmpty(keyword))
+            {
+                portals = portals
+                    .Where(p => p.PortalName.StartsWith(keyword, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+            }
+
+            total = portals.Count;
+            pageSize = pageSize > 0 && pageSize < 500 ? pageSize : 500;
+            var page = pageIndex == -1 ? portals : portals.Skip(pageIndex * pageSize).Take(pageSize).ToList();
+            return page.Select(p => UserPortalDto.FromPortalInfo(userId, p)).ToList();
+        }
+
+        /// <inheritdoc />
+        public UserPortalDto AddUserToPortal(int userId, int portalId)
+        {
+            var destinationPortal = PortalController.Instance.GetPortal(portalId);
+            if (destinationPortal == null)
+            {
+                throw new ArgumentException(Localization.GetString("PortalNotFound", Constants.LocalResourcesFile));
+            }
+
+            var existingPortals = PortalController.GetPortalsByUser(DataProvider.Instance(), userId)
+                .Cast<PortalInfo>()
+                .ToList();
+            if (existingPortals.Any(p => p.PortalID == portalId))
+            {
+                throw new InvalidOperationException(Localization.GetString("UserAlreadyInPortal", Constants.LocalResourcesFile));
+            }
+
+            var sourcePortalId = existingPortals.FirstOrDefault()?.PortalID ?? PortalSettings.PortalId;
+            var user = UserController.Instance.GetUserById(sourcePortalId, userId);
+            if (user == null)
+            {
+                throw new ArgumentException(Localization.GetString("UserNotFound", Constants.LocalResourcesFile));
+            }
+
+            UserController.CopyUserToPortal(user, destinationPortal, mergeUser: true);
+
+            return UserPortalDto.FromPortalInfo(userId, destinationPortal);
+        }
+
+        /// <inheritdoc />
+        public void RemoveUserFromPortal(int userId, int portalId)
+        {
+            var user = UserController.Instance.GetUserById(portalId, userId);
+            if (user == null)
+            {
+                throw new ArgumentException(Localization.GetString("UserNotFound", Constants.LocalResourcesFile));
+            }
+
+            UserController.RemoveUser(user);
+        }
+
+        /// <inheritdoc />
         public IEnumerable<UserInfo> GetUsersInRole(PortalSettings portalSettings, string roleName, out int total, out KeyValuePair<HttpStatusCode, string> message, int pageIndex = -1, int pageSize = -1)
         {
             message = default(KeyValuePair<HttpStatusCode, string>);
