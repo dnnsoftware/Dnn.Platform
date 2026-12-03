@@ -254,6 +254,58 @@ const userActions = {
                 }
             }, errorCallback);
         };
+    },
+    getUserPortals(searchParameters, callback) {
+        return (dispatch) => {
+            UserService.getUserPortals(searchParameters, data => {
+                dispatch({
+                    type: ActionTypes.RETRIEVED_USERS_PORTALS,
+                    payload: data
+                });
+                if (callback) {
+                    callback(data);
+                }
+            }, errorCallback);
+        };
+    },
+    getSuggestPortals(searchParameters, callback) {
+        return (dispatch) => {
+            UserService.getSuggestPortals(searchParameters, data => {
+                dispatch({
+                    type: ActionTypes.RETRIEVED_SUGGEST_PORTALS,
+                    payload: { matchedPortals: data }
+                });
+                if (callback) {
+                    callback(data);
+                }
+            }, errorCallback);
+        };
+    },
+    saveUserPortal(payload, callback) {
+        return (dispatch) => {
+            UserService.saveUserPortal(payload, data => {
+                dispatch({
+                    type: ActionTypes.SAVE_USER_PORTAL,
+                    payload: data
+                });
+                if (callback) {
+                    callback(data);
+                }
+            }, errorCallback);
+        };
+    },
+    removeUserPortal(payload, callback) {
+        return (dispatch) => {
+            UserService.removeUserPortal(payload, data => {
+                dispatch({
+                    type: ActionTypes.REMOVE_USER_PORTAL,
+                    payload: { userId: payload.userId, portalId: payload.portalId }
+                });
+                if (callback) {
+                    callback(data);
+                }
+            }, errorCallback);
+        };
     }
 };
 

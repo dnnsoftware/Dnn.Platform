@@ -94,7 +94,24 @@ class UserService {
         const sf = this.getServiceFramework("Users");
         sf.post("RemoveUserRole", payload, callback, errorCallback);
     }
-    
+    //User Portals Methods
+    getUserPortals(searchParameters, callback, errorCallback) {
+        const sf = this.getServiceFramework("Users");
+        sf.get("GetUserPortals?" + serializeQueryStringParameters(searchParameters), {}, callback, errorCallback);
+    }
+    getSuggestPortals(searchParameters, callback, errorCallback) {
+        const sf = this.getServiceFramework("Users");
+        sf.get("GetSuggestPortals?" + serializeQueryStringParameters(searchParameters), {}, callback, errorCallback);
+    }
+    saveUserPortal(payload, callback, errorCallback) {
+        const sf = this.getServiceFramework("Users");
+        sf.post("SaveUserPortal", payload, callback, errorCallback);
+    }
+    removeUserPortal(payload, callback, errorCallback) {
+        const sf = this.getServiceFramework("Users");
+        sf.post("RemoveUserPortal", payload, callback, errorCallback);
+    }
+
     passwordStrengthOptions(callback, errorCallback) {
         const sf = this.getServiceFramework("Users");
         sf.get("PasswordStrengthOptions",{},callback,errorCallback);
