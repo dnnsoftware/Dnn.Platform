@@ -6,6 +6,7 @@ namespace Dnn.PersonaBar.Extensions;
 using Dnn.PersonaBar.ConfigConsole.Components;
 using Dnn.PersonaBar.Pages.Components;
 using Dnn.PersonaBar.Prompt.Components.Repositories;
+using Dnn.PersonaBar.Servers.Components.Log;
 using Dnn.PersonaBar.Themes.Components;
 
 using DotNetNuke.DependencyInjection;
@@ -28,5 +29,6 @@ public class Startup : IDnnStartup
         services.AddTransient<IThemesController, ThemesController>();
         services.AddTransient<IDefaultPortalThemeController, DefaultPortalThemeController>();
         services.AddTransient<ConfigConsoleController>();
+        services.AddScoped<ILogController, LogController>();
     }
 }
