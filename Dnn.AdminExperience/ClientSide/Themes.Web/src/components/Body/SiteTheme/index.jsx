@@ -25,25 +25,18 @@ class SiteTheme extends Component {
         props.dispatch(ThemeActions.getCurrentTheme());
     }
 
-    hasData() {
-        const {props} = this;
-
-        let source = props.themes.layouts;
-        let isHost = utils.params.settings.isHost;
-        let hasData = source.filter(l => {
-            return isHost || l.level === 1 || l.level === 2;
-        }).length > 0;
-
-        return isHost || hasData;
-    }
-
-    getTabs() {
-        return this.hasData() ? [Localization.get("Layouts"), Localization.get("Containers"), Localization.get("Settings")]
+    getTabs(isHost) {
+        return isHost ? [Localization.get("Layouts"), Localization.get("Containers"), Localization.get("Settings")]
             : [Localization.get("Layouts"), Localization.get("Containers")];
     }
 
     render() {
         const {props} = this;
+        const isHost = utils.params.settings.isHost;
+        const tabPanels = [<ThemeFileList key="layouts" type={0} />, <ThemeFileList key="containers" type={1} />];
+        if (isHost) {
+            tabPanels.push(<ThemeSettings key="settings" />);
+        }
 
         return (
             <GridCell className="site-theme">
@@ -55,11 +48,9 @@ class SiteTheme extends Component {
                         <label>{Localization.get("SiteTheme")}</label>
                         <span>{props.currentTheme.SiteLayout.themeName}</span>
                     </div>
-                    <Tabs tabHeaders={this.getTabs()}
+                    <Tabs tabHeaders={this.getTabs(isHost)}
                         type="secondary">
-                        <ThemeFileList type={0} />
-                        <ThemeFileList type={1} />
-                        {this.hasData() && <ThemeSettings />}
+                        {tabPanels}
                     </Tabs>
                 </GridCell>
 
@@ -70,13 +61,11 @@ class SiteTheme extends Component {
 
 SiteTheme.propTypes = {
     dispatch: PropTypes.func.isRequired,
-    themes: PropTypes.object,
     currentTheme: PropTypes.object
 };
 
 function mapStateToProps(state) {
     return {
-        themes: state.theme.themes,
         currentTheme: state.theme.currentTheme
     };
 }
