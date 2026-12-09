@@ -2,6 +2,10 @@ export function canManageRoles(settings, user) {
     return !user.isSuperUser && (settings.isAdmin || settings.permissions.MANAGE_ROLES);
 }
 
+export function canManagePortals(settings, user) {
+    return settings.isHost && !user.isSuperUser && settings.portalCount > 1;
+}
+
 export function canManageProfile(settings) {
     return settings.isAdmin || settings.permissions.MANAGE_PROFILE;
 }
