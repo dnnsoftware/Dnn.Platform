@@ -19,5 +19,8 @@ namespace Dnn.PersonaBar.Servers.Components.Log
 
         /// <summary>Gets or sets the size of the file (e.g. "2.0 B" or "12.1 KB" as formatted by <see cref="FileSizeFormatProvider"/>).</summary>
         public string Size { get; set; }
+
+        /// <summary>Gets or sets the size of the file in bytes.</summary>
+        public long SizeInBytes { get; set; }
     }
 }

@@ -486,6 +486,45 @@
   <data name="Logs_Size.Header" xml:space="preserve">
     <value>Size</value>
   </data>
+  <data name="Logs_Actions.Text" xml:space="preserve">
+    <value>Actions</value>
+  </data>
+  <data name="Logs_View.Text" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="Logs_Download.Text" xml:space="preserve">
+    <value>Download</value>
+  </data>
+  <data name="Logs_LargeFileWarning.Text" xml:space="preserve">
+    <value>This log file is large. Download it for the full contents, or view it here as a preview.</value>
+  </data>
+  <data name="Logs_ViewAnyway.Text" xml:space="preserve">
+    <value>View anyway</value>
+  </data>
+  <data name="Logs_Loading.Text" xml:space="preserve">
+    <value>Loading log…</value>
+  </data>
+  <data name="Logs_FileInUse.Text" xml:space="preserve">
+    <value>The log file is in use. Try again later.</value>
+  </data>
+  <data name="Logs_PartialPreview.Text" xml:space="preserve">
+    <value>Only the beginning of this log is shown. Download the file for the full contents.</value>
+  </data>
+  <data name="Logs_Preview.Text" xml:space="preserve">
+    <value>Log preview</value>
+  </data>
+  <data name="Logs_Copy.Text" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="Logs_Copied.Text" xml:space="preserve">
+    <value>Preview copied to the clipboard.</value>
+  </data>
+  <data name="Logs_CopyFailed.Text" xml:space="preserve">
+    <value>Could not copy the preview. Select and copy the text manually.</value>
+  </data>
+  <data name="Logs_Close.Text" xml:space="preserve">
+    <value>Close</value>
+  </data>
   <data name="Logs_ServerLog.Text" xml:space="preserve">
     <value>Server Log</value>
   </data>

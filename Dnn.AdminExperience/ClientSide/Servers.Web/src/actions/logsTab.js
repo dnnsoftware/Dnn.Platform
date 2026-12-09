@@ -25,44 +25,6 @@ const logsTabActions = {
                 });
             });        
         };
-    },
-       
-    loadSelectedLog(log) {
-        return (dispatch) => {
-            if (!log) {
-                return;
-            }
-            
-            const logName = log.name;
-            const upgradeLog = log.upgradeLog;
-            dispatch({
-                type: ActionTypes.LOAD_LOG,
-                payload: {
-                    log: logName
-                }               
-            });        
-            
-            logsTabService.getLog(logName, upgradeLog).then(response => {
-                let logResponse = "";
-                if (response && typeof response === "string") {
-                    logResponse = response;
-                }
-                
-                dispatch({
-                    type: ActionTypes.LOADED_LOG,
-                    payload: {
-                        log: logResponse
-                    }
-                });  
-            }).catch(() => {
-                dispatch({
-                    type: ActionTypes.ERROR_LOADING_LOG,
-                    payload: {
-                        errorMessage: localization.get("errorMessageLoadingLog")
-                    }
-                });
-            });        
-        };
     }
 };
 
