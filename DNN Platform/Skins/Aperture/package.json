@@ -20,7 +20,7 @@
     "browser-sync": "^3.0.4",
     "chokidar": "^5.0.0",
     "cssnano": "^8.0.10",
-    "glob": "^13.0.6",
+    "glob": "^15.0.0",
     "postcss": "^8.5.29",
     "postcss-banner": "^4.0.1",
     "postcss-cli": "^11.0.1",
