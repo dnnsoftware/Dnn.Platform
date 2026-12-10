@@ -13,10 +13,14 @@ namespace DotNetNuke.Entities.Tabs
     using DotNetNuke.Common.Utilities;
     using DotNetNuke.Entities.Portals;
     using DotNetNuke.Security;
+    using Newtonsoft.Json;
 
     public class PageHeaderTagInfo
     {
         public const string SettingPrefix = "PageHeaderTag_";
+
+        /// <summary>The setting that stores tag names in render order.</summary>
+        public const string OrderSettingName = "PageHeaderTagOrder";
 
         public string Name { get; set; }
 
@@ -53,7 +57,10 @@ namespace DotNetNuke.Entities.Tabs
                 });
             }
 
-            return items.OrderBy(item => item.Name, StringComparer.OrdinalIgnoreCase).ToList();
+            var positions = ReadOrder(settings[OrderSettingName] as string);
+            return items.OrderBy(item => positions.TryGetValue(item.Name, out var index) ? index : int.MaxValue)
+                .ThenBy(item => item.Name, StringComparer.OrdinalIgnoreCase)
+                .ToList();
         }
 
         public static IList<PageHeaderTagInfo> GetTabItems(int tabId)
@@ -102,6 +109,11 @@ namespace DotNetNuke.Entities.Tabs
             {
                 TabController.Instance.UpdateTabSetting(tabId, item.SettingName, item.Content);
             }
+
+            if (normalizedItems.Count > 0 || existingSettingNames.Contains(OrderSettingName))
+            {
+                TabController.Instance.UpdateTabSetting(tabId, OrderSettingName, SerializeOrder(normalizedItems));
+            }
         }
 
         public static void SavePortalItems(int portalId, IEnumerable<PageHeaderTagInfo> items, string cultureCode = null)
@@ -127,6 +139,11 @@ namespace DotNetNuke.Entities.Tabs
             {
                 PortalController.Instance.UpdatePortalSetting(portalId, item.SettingName, item.Content, true, cultureCode ?? Null.NullString);
             }
+
+            if (normalizedItems.Count > 0 || existingSettingNames.Contains(OrderSettingName))
+            {
+                PortalController.Instance.UpdatePortalSetting(portalId, OrderSettingName, SerializeOrder(normalizedItems), true, cultureCode ?? Null.NullString, isSecure: false);
+            }
         }
 
         internal static List<PageHeaderTagInfo> Normalize(IEnumerable<PageHeaderTagInfo> items)
@@ -146,8 +163,44 @@ namespace DotNetNuke.Entities.Tabs
                 .Where(item => !string.IsNullOrWhiteSpace(item.Name) && !string.IsNullOrWhiteSpace(item.Content))
                 .GroupBy(item => item.Name, StringComparer.OrdinalIgnoreCase)
                 .Select(group => group.Last())
-                .OrderBy(item => item.Name, StringComparer.OrdinalIgnoreCase)
                 .ToList();
+        }
+
+        /// <summary>Serializes the tag names in their supplied order.</summary>
+        /// <param name="items">The normalized tags.</param>
+        /// <returns>A JSON array of tag names.</returns>
+        internal static string SerializeOrder(IEnumerable<PageHeaderTagInfo> items)
+        {
+            return JsonConvert.SerializeObject(items.Select(item => item.Name));
+        }
+
+        private static Dictionary<string, int> ReadOrder(string value)
+        {
+            var positions = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            if (string.IsNullOrEmpty(value))
+            {
+                return positions;
+            }
+
+            string[] names;
+            try
+            {
+                names = JsonConvert.DeserializeObject<string[]>(value);
+            }
+            catch (JsonException)
+            {
+                return positions;
+            }
+
+            foreach (var name in names ?? Array.Empty<string>())
+            {
+                if (!string.IsNullOrEmpty(name) && !positions.ContainsKey(name))
+                {
+                    positions.Add(name, positions.Count);
+                }
+            }
+
+            return positions;
         }
 
         /// <summary>

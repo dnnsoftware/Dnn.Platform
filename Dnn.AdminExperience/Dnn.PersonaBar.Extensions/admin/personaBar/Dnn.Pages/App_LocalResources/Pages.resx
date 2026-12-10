@@ -225,6 +225,12 @@
   <data name="PageHeaderTags_ContentRequired.Text" xml:space="preserve">
     <value>Content is required</value>
   </data>
+  <data name="PageHeaderTags_MoveUp.Text" xml:space="preserve">
+    <value>Move {0} up</value>
+  </data>
+  <data name="PageHeaderTags_MoveDown.Text" xml:space="preserve">
+    <value>Move {0} down</value>
+  </data>
   <data name="PageHeaderTags_DeleteConfirm.Text" xml:space="preserve">
     <value>Are you sure you want to delete this tag?</value>
   </data>
