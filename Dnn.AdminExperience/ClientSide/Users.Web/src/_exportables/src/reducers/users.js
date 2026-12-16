@@ -1,5 +1,5 @@
 import {users as ActionTypes}  from "../actionTypes";
-import {updateUsersList, updateUser, removeUser, updateUserRoleList, removeUserRoleFromList} from "../helpers";
+import {updateUsersList, updateUser, removeUser, updateUserRoleList, removeUserRoleFromList, updateUserPortalList, removeUserPortalFromList} from "../helpers";
 const switchCase = [
     {
         condition: ActionTypes.RETRIEVED_USERS,
@@ -159,6 +159,40 @@ const switchCase = [
         }
     },
     {
+        condition: ActionTypes.RETRIEVED_USERS_PORTALS,
+        functionToRun: (state, action) => {
+            return {
+                userPortals: action.payload.UserPortals,
+                userPortalsCount: action.payload.TotalRecords
+            };
+        }
+    },
+    {
+        condition: ActionTypes.RETRIEVED_SUGGEST_PORTALS,
+        functionToRun: (state, action) => {
+            return {
+                matchedPortals: action.payload.matchedPortals
+            };
+        }
+    },
+    {
+        condition: ActionTypes.SAVE_USER_PORTAL,
+        functionToRun: (state, action) => {
+            return {
+                userPortals: updateUserPortalList(state.userPortals, action.payload),
+                matchedPortals: []
+            };
+        }
+    },
+    {
+        condition: ActionTypes.REMOVE_USER_PORTAL,
+        functionToRun: (state, action) => {
+            return {
+                userPortals: removeUserPortalFromList(state.userPortals, action.payload.portalId)
+            };
+        }
+    },
+    {
         condition: ActionTypes.RETRIEVED_PASSWORD_STRENGTH_OPTIONS,
         functionToRun: (state, action) => {
             return {
@@ -196,6 +230,9 @@ export default function getReducer(initialState, additionalCases) {
         userRoles: [],
         matchedRoles: [],
         userRolesCount: 0,
+        userPortals: [],
+        matchedPortals: [],
+        userPortalsCount: 0,
         userDetails: {},
         passwordStrengthOptions: {}
     }, initialState), action) {

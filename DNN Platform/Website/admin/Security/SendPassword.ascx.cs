@@ -1,4 +1,4 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
+// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information
 namespace DotNetNuke.Modules.Admin.Security
@@ -7,11 +7,13 @@ namespace DotNetNuke.Modules.Admin.Security
     using System.Collections;
     using System.Globalization;
     using System.Net;
+    using System.Text.RegularExpressions;
     using System.Web;
 
     using DotNetNuke.Abstractions;
     using DotNetNuke.Abstractions.Application;
     using DotNetNuke.Abstractions.Logging;
+    using DotNetNuke.Common;
     using DotNetNuke.Common.Lists;
     using DotNetNuke.Common.Utilities;
     using DotNetNuke.Entities.Modules;
@@ -25,6 +27,7 @@ namespace DotNetNuke.Modules.Admin.Security
     using DotNetNuke.Services.Mail;
     using DotNetNuke.Services.UserRequest;
     using DotNetNuke.UI.Skins.Controls;
+    using DotNetNuke.Website;
     using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Logging;
 
@@ -144,6 +147,8 @@ namespace DotNetNuke.Modules.Admin.Security
 
         private bool ShowEmailField => MembershipProviderConfig.RequiresUniqueEmail || this.UsernameDisabled;
 
+        private bool UseEmailLookup => this.ShowEmailField && !string.IsNullOrEmpty(this.txtEmail.Text.Trim()) && (string.IsNullOrEmpty(this.txtUsername.Text.Trim()) || this.divUsername.Visible == false);
+
         /// <inheritdoc />
         protected override void OnInit(EventArgs e)
         {
@@ -239,6 +244,13 @@ namespace DotNetNuke.Modules.Admin.Security
                     }
                 }
 
+                if (canSend && this.UseEmailLookup && !this.IsValidEmail(this.txtEmail.Text.Trim()))
+                {
+                    canSend = false;
+                    message = Localization.GetString("InvalidEmail", this.LocalResourceFile);
+                    moduleMessageType = ModuleMessage.ModuleMessageType.RedError;
+                }
+
                 if (string.IsNullOrEmpty(this.mailSettings.GetServer(this.PortalId)))
                 {
                     // SMTP Server is not configured
@@ -323,11 +335,18 @@ namespace DotNetNuke.Modules.Admin.Security
             }
         }
 
+        private static string EscapeLikePattern(string value)
+        {
+            return value.Replace("[", "[[]").Replace("%", "[%]").Replace("_", "[_]");
+        }
+
         private void GetUser()
         {
-            if (this.ShowEmailField && !string.IsNullOrEmpty(this.txtEmail.Text.Trim()) && (string.IsNullOrEmpty(this.txtUsername.Text.Trim()) || this.divUsername.Visible == false))
+            if (this.UseEmailLookup)
             {
-                var arrUsers = UserController.GetUsersByEmail(this.PortalSettings.PortalId, this.txtEmail.Text, 0, int.MaxValue, ref this.userCount);
+                // escape LIKE wildcards so only an exact email match is found; two rows are enough to detect duplicates
+                var email = EscapeLikePattern(this.txtEmail.Text.Trim());
+                var arrUsers = UserController.GetUsersByEmail(this.PortalSettings.PortalId, email, 0, 2, ref this.userCount);
                 if (arrUsers is { Count: 1 })
                 {
                     this.user = (UserInfo)arrUsers[0];
@@ -336,6 +355,29 @@ namespace DotNetNuke.Modules.Admin.Security
             else
             {
                 this.user = UserController.GetUserByName(this.PortalSettings.PortalId, this.txtUsername.Text);
+            }
+        }
+
+        private bool IsValidEmail(string email)
+        {
+            var pattern = this.PortalSettings.Registration.EmailValidator;
+            if (string.IsNullOrEmpty(pattern))
+            {
+                pattern = Globals.glbEmailRegEx;
+            }
+
+            try
+            {
+                return RegexUtils.GetCachedRegex(pattern).IsMatch(email);
+            }
+            catch (RegexMatchTimeoutException)
+            {
+                return false;
+            }
+            catch (ArgumentException ex)
+            {
+                Logger.SendPasswordInvalidEmailValidator(ex);
+                return Globals.EmailValidatorRegex.IsMatch(email);
             }
         }
 

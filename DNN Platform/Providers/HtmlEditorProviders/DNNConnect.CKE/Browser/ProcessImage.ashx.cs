@@ -72,8 +72,8 @@ public class ProcessImage : IHttpHandler
             return;
         }
 
-        if (PortalSettings.Current != null
-            && !HasReadPermission(sourceFolder))
+        if (PortalSettings.Current == null
+            || !HasReadPermission(sourceFolder))
         {
             throw new SecurityException("You don't have read permission to view files under this folder.");
         }
@@ -129,8 +129,8 @@ public class ProcessImage : IHttpHandler
         {
             context.Response.ContentType = "text/plain";
 
-            if (PortalSettings.Current != null
-                && !HasWritePermission(sourceFolder))
+            if (PortalSettings.Current == null
+                || !HasWritePermission(sourceFolder))
             {
                 throw new SecurityException("You don't have write permission to save files under this folder.");
             }
@@ -139,8 +139,10 @@ public class ProcessImage : IHttpHandler
             var fileName = GenerateName(file, sNewFileName);
             imageP.Save(stream, img.RawFormat);
 
-            const bool alreadyCheckedPermissions = true;
-            FileManager.Instance.AddFile(sourceFolder, fileName, stream, false, !alreadyCheckedPermissions, FileContentTypeManager.Instance.GetContentType(Path.GetExtension(fileName)));
+            // The file manager checks the same WRITE permission again, so that this handler is
+            // not the only thing standing between a request and a new file on disk.
+            const bool checkPermissions = true;
+            FileManager.Instance.AddFile(sourceFolder, fileName, stream, false, checkPermissions, FileContentTypeManager.Instance.GetContentType(Path.GetExtension(fileName)));
         }
         else
         {
