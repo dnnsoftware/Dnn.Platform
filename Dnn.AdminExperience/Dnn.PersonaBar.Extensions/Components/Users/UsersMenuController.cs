@@ -35,6 +35,7 @@ namespace Dnn.PersonaBar.Users.Components
             settings.Add("requiresQuestionAndAnswer", MembershipProviderConfig.RequiresQuestionAndAnswer);
             settings.Add("dataConsentActive", PortalSettings.Current.DataConsentActive);
             settings.Add("userNameMinLength", PortalController.GetPortalSettingAsInteger("Security_UserNameMinLength", PortalSettings.Current.PortalId, Globals.glbUserNameMinLength));
+            settings.Add("portalCount", PortalController.Instance.GetPortals().Count);
             return settings;
         }
     }
