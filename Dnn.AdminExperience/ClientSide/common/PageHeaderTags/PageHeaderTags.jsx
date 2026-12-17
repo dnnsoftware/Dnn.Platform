@@ -1,8 +1,6 @@
 import React, { Component } from "react";
 import PropTypes from "prop-types";
 import { Button, Collapsible, GridCell, MultiLineInputWithError, SvgIcons, SingleLineInputWithError } from "@dnnsoftware/dnn-react-common";
-import utils from "../../utils";
-import resx from "../../resources";
 import "./style.less";
 
 class PageHeaderTags extends Component {
@@ -12,7 +10,9 @@ class PageHeaderTags extends Component {
             addingNew: false,
             editingIndex: -1,
             draft: { name: "", content: "" },
-            triedToSubmit: false
+            triedToSubmit: false,
+            draggedName: null,
+            dropIndex: -1
         };
     }
 
@@ -54,7 +54,7 @@ class PageHeaderTags extends Component {
 
     onDelete(index) {
         const { onChange, value } = this.props;
-        utils.utilities.confirm(resx.get("PageHeaderTags_DeleteConfirm"), resx.get("PageHeaderTags_Delete"), resx.get("Cancel"), () => {
+        this.props.confirm(this.props.getString("PageHeaderTags_DeleteConfirm"), this.props.getString("PageHeaderTags_Delete"), this.props.getString("Cancel"), () => {
             onChange((value || []).filter((item, itemIndex) => itemIndex !== index));
             if (this.state.editingIndex === index) {
                 this.onCloseForm();
@@ -124,30 +124,30 @@ class PageHeaderTags extends Component {
                     <GridCell columnSize={60}>
                         <SingleLineInputWithError
                             style={{ width: "100%" }}
-                            label={resx.get("PageHeaderTags_Name")}
+                            label={this.props.getString("PageHeaderTags_Name")}
                             value={draft.name}
                             onChange={this.onChangeField.bind(this, "name")}
                             maxLength={30}
                             error={triedToSubmit && (!draft.name || duplicateName || nameTooLong)}
-                            errorMessage={!draft.name ? resx.get("PageHeaderTags_NameRequired") : duplicateName ? resx.get("PageHeaderTags_NameDuplicate") : resx.get("PageHeaderTags_NameTooLong")}
+                            errorMessage={!draft.name ? this.props.getString("PageHeaderTags_NameRequired") : duplicateName ? this.props.getString("PageHeaderTags_NameDuplicate") : this.props.getString("PageHeaderTags_NameTooLong")}
                         />
                     </GridCell>
                     <GridCell columnSize={95}>
                         <MultiLineInputWithError
-                            label={resx.get("PageHeaderTags_Content")}
+                            label={this.props.getString("PageHeaderTags_Content")}
                             value={draft.content}
                             onChange={this.onChangeField.bind(this, "content")}
                             error={triedToSubmit && !draft.content.trim()}
-                            errorMessage={resx.get("PageHeaderTags_ContentRequired")}
+                            errorMessage={this.props.getString("PageHeaderTags_ContentRequired")}
                         />
                     </GridCell>
                 </GridCell>
                 <div className="buttons-box" style={{ float: "left", margin: "0 0 20px 0" }}>
                     <Button type="secondary" onClick={this.onCloseForm.bind(this)}>
-                        {resx.get("Cancel")}
+                        {this.props.getString("Cancel")}
                     </Button>
                     <Button type="primary" onClick={this.onSave.bind(this)}>
-                        {resx.get("Save")}
+                        {this.props.getString("Save")}
                     </Button>
                 </div>
                 <div style={{ clear: "both" }} />
@@ -171,9 +171,21 @@ class PageHeaderTags extends Component {
         </div>;
     }
 
+    moveTag(from, to) {
+        const { value, onChange } = this.props;
+        if (from < 0 || to < 0 || to >= value.length || from === to) {
+            return;
+        }
+
+        const reordered = [...value];
+        const [tag] = reordered.splice(from, 1);
+        reordered.splice(to, 0, tag);
+        onChange(reordered);
+    }
+
     renderRows() {
         const { value } = this.props;
-        const { editingIndex } = this.state;
+        const { editingIndex, addingNew, draggedName, dropIndex } = this.state;
 
         if (!value || value.length === 0) {
             return null;
@@ -182,14 +194,47 @@ class PageHeaderTags extends Component {
         return value.map((item, index) => {
             const opened = editingIndex === index;
 
-            return <div className={`tagRow${opened ? " row-opened" : ""}`} key={`${item.name || "tag"}-${index}`}>
-                <GridCell columnSize={90} className="tag-name">
-                    {item.name}
-                </GridCell>
-                <GridCell columnSize={10}>
-                    {!opened && <div className="extension-action" onClick={this.onDelete.bind(this, index)}><SvgIcons.TrashIcon /></div>}
-                    {!opened && <div className="extension-action" onClick={this.onOpenEditForm.bind(this, index)}><SvgIcons.EditIcon /></div>}
-                </GridCell>
+            const canMove = !addingNew && editingIndex === -1 && value.length > 1;
+            const moveUp = this.props.getString("PageHeaderTags_MoveUp").replace("{0}", item.name);
+            const moveDown = this.props.getString("PageHeaderTags_MoveDown").replace("{0}", item.name);
+
+            return <div className={`tagRow${opened ? " row-opened" : ""}${dropIndex === index ? " drop-target" : ""}`} key={item.name}
+                onDragOver={event => {
+                    if (draggedName !== null) {
+                        event.preventDefault();
+                        event.dataTransfer.dropEffect = "move";
+                        if (dropIndex !== index) {
+                            this.setState({ dropIndex: index });
+                        }
+                    }
+                }}
+                onDrop={event => {
+                    if (draggedName !== null) {
+                        event.preventDefault();
+                        this.moveTag(value.findIndex(tag => tag.name === draggedName), index);
+                        this.setState({ draggedName: null, dropIndex: -1 });
+                    }
+                }}>
+                <div className="tag-row-content">
+                    <div className="tag-name" draggable={canMove}
+                        onDragStart={event => {
+                            event.dataTransfer.effectAllowed = "move";
+                            event.dataTransfer.setData("text/plain", item.name);
+                            this.setState({ draggedName: item.name });
+                        }}
+                        onDragEnd={() => this.setState({ draggedName: null, dropIndex: -1 })}>
+                        {canMove && <span className="tag-grip" aria-hidden="true"><SvgIcons.DragRowIcon /></span>}
+                        {item.name}
+                    </div>
+                    {!opened && <div className="tag-actions">
+                        {canMove && <button type="button" disabled={index === 0} title={moveUp} aria-label={moveUp}
+                            onClick={() => this.moveTag(index, index - 1)}><SvgIcons.ArrowUpIcon /></button>}
+                        {canMove && <button type="button" disabled={index === value.length - 1} title={moveDown} aria-label={moveDown}
+                            onClick={() => this.moveTag(index, index + 1)}><SvgIcons.ArrowDownIcon /></button>}
+                        <div className="extension-action" onClick={this.onOpenEditForm.bind(this, index)}><SvgIcons.EditIcon /></div>
+                        <div className="extension-action" onClick={this.onDelete.bind(this, index)}><SvgIcons.TrashIcon /></div>
+                    </div>}
+                </div>
                 {opened && this.renderEditor(true)}
             </div>;
         });
@@ -204,12 +249,12 @@ class PageHeaderTags extends Component {
                 <div className="sectionTitle">{label}</div>
                 <div className={`AddItemBox${addingNew ? " active" : ""}`} onClick={!addingNew ? this.onOpenNewForm.bind(this) : undefined}>
                     <div className={`add-icon${addingNew ? " active" : ""}`}><SvgIcons.AddIcon /></div>
-                    {resx.get("PageHeaderTags_AddTag")}
+                    {this.props.getString("PageHeaderTags_AddTag")}
                 </div>
             </div>
             <div className="tag-table">
                 <div className="header-row">
-                    <GridCell columnSize={90}>{resx.get("PageHeaderTags_Name")}</GridCell>
+                    <GridCell columnSize={90}>{this.props.getString("PageHeaderTags_Name")}</GridCell>
                     <GridCell columnSize={10} />
                 </div>
                 {this.renderAddRow()}
@@ -221,6 +266,8 @@ class PageHeaderTags extends Component {
 
 PageHeaderTags.propTypes = {
     label: PropTypes.string.isRequired,
+    getString: PropTypes.func.isRequired,
+    confirm: PropTypes.func.isRequired,
     onChange: PropTypes.func.isRequired,
     value: PropTypes.array
 };

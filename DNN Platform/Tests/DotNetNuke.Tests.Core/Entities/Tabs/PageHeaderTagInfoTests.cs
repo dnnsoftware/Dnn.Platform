@@ -56,6 +56,42 @@ namespace DotNetNuke.Tests.Core.Entities.Tabs
         }
 
         [Test]
+        public void Saved_Order_RoundTrips_From_Settings_To_Rendered_Markup()
+        {
+            var tags = PageHeaderTagInfo.Normalize(new[]
+            {
+                new PageHeaderTagInfo { Name = "qs-schema-page", Content = "<!-- page -->" },
+                new PageHeaderTagInfo { Name = "qs-schema-faq", Content = "<!-- FAQ -->" },
+            });
+            var settings = new Hashtable { [PageHeaderTagInfo.OrderSettingName] = PageHeaderTagInfo.SerializeOrder(tags) };
+            foreach (var tag in tags)
+            {
+                settings.Add(tag.SettingName, tag.Content);
+            }
+
+            var markup = PageHeaderTagInfo.Render(PageHeaderTagInfo.FromSettings(settings));
+
+            Assert.That(markup, Is.EqualTo("<!-- page -->" + System.Environment.NewLine + "<!-- FAQ -->"));
+        }
+
+        [TestCase("[\"C\",\"removed\",\"c\"]", "c,a,b")]
+        [TestCase("invalid", "a,b,c")]
+        public void FromSettings_Uses_Existing_Names_And_Appends_Unlisted_Tags(string order, string expected)
+        {
+            var settings = new Hashtable
+            {
+                [PageHeaderTagInfo.OrderSettingName] = order,
+                ["PageHeaderTag_b"] = "b",
+                ["PageHeaderTag_a"] = "a",
+                ["PageHeaderTag_c"] = "c",
+            };
+
+            var markup = PageHeaderTagInfo.Render(PageHeaderTagInfo.FromSettings(settings));
+
+            Assert.That(markup, Is.EqualTo(expected.Replace(",", System.Environment.NewLine)));
+        }
+
+        [Test]
         public void FromSettings_Skips_Empty_Names_And_Returns_Empty_For_Null_Settings()
         {
             // Arrange

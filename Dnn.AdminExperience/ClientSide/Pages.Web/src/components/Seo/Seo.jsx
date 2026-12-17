@@ -2,9 +2,10 @@ import React, {Component} from "react";
 import PropTypes from "prop-types";
 import styles from "./style.module.less";
 import { GridCell, Label, Dropdown, Switch } from "@dnnsoftware/dnn-react-common";
+import utils from "../../utils";
 import Localization from "../../localization";
 import PageUrls from "./PageUrls/PageUrls";
-import PageHeaderTags from "../PageHeaderTags/PageHeaderTags";
+import PageHeaderTags from "../../../../common/PageHeaderTags/PageHeaderTags";
 
 class Seo extends Component {
 
@@ -43,6 +44,8 @@ class Seo extends Component {
 
                 <GridCell className="seo-row">
                     <PageHeaderTags
+                        getString={Localization.get}
+                        confirm={utils.confirm}
                         label={Localization.get("PageHeaderTags") }
                         value={page.pageHeaderTags}
                         onChange={(value) => onChangeField("pageHeaderTags", value)} />
