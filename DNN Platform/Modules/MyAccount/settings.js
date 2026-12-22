@@ -99,37 +99,10 @@
         refresh();
     }
 
-    function setupRazor(editor) {
-        if (editor.dataset.ready) return;
-        editor.dataset.ready = "true";
-        var picker = editor.closest(".myAccount-templates").querySelector("select");
-        var field = editor.querySelector("textarea");
-        var restore = editor.querySelector("[data-starter]");
-        var drafts = new Map();
-        var previous = picker.value;
-        picker.addEventListener("change", function () {
-            drafts.set(previous, field.value);
-            previous = picker.value;
-            var option = picker.options[picker.selectedIndex];
-            field.value = drafts.has(previous) ? drafts.get(previous) : option.dataset.source || restore.dataset.starter;
-        });
-        restore.addEventListener("click", function () {
-            field.value = restore.dataset.starter;
-            field.focus();
-        });
+    function initialize() {
+        document.querySelectorAll(".myAccount-groupRows").forEach(setup);
     }
 
-    function initialize() {
-        document.querySelectorAll(".myAccount-razorEditor").forEach(setupRazor);
-        document.querySelectorAll(".myAccount-groupRows").forEach(setup);
-        document.querySelectorAll(".myAccount-customLayout [data-standard-markup]").forEach(function (button) {
-            button.onclick = function () {
-                var editor = button.closest(".myAccount-customLayout").querySelector("textarea");
-                editor.value = button.dataset.standardMarkup;
-                editor.focus();
-            };
-        });
-    }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initialize);
     else initialize();
     if (window.Sys && Sys.Application) Sys.Application.add_load(initialize);

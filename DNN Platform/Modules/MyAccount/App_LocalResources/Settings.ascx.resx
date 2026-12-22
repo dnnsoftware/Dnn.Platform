@@ -65,27 +65,16 @@
   <data name="PlacementOption.Text" xml:space="preserve"><value>{0} — {1} (#{2})</value></data>
   <data name="CurrentPlacementOption.Text" xml:space="preserve"><value>{0} — {1} (#{2}, this module)</value></data>
   <data name="Layout.Text" xml:space="preserve"><value>Layout template</value></data>
-  <data name="CustomizeLayout.Text" xml:space="preserve"><value>Customize layout</value></data>
-  <data name="StandardLayout.Text" xml:space="preserve"><value>Standard layout</value></data>
-  <data name="NewRazor.Text" xml:space="preserve"><value>New Razor layout…</value></data>
-  <data name="LegacyLayout.Text" xml:space="preserve"><value>Legacy custom layout</value></data>
-  <data name="RazorName.Text" xml:space="preserve"><value>Layout name</value></data>
-  <data name="RazorSource.Text" xml:space="preserve"><value>Razor template (.cshtml)</value></data>
-  <data name="RazorHelp.Text" xml:space="preserve"><value>Model.Sections contains this placement’s checked sections. Use Model.Presentation (tabs, accordion or single) to follow its Section display setting. Model.SectionBody("profile") renders the configured Profile form inside your markup. Updating a named template changes every placement that uses it.</value></data>
-  <data name="RestoreRazor.Text" xml:space="preserve"><value>Use standard Razor</value></data>
-  <data name="RazorNameError.Text" xml:space="preserve"><value>Enter a layout name of up to 60 letters, numbers, spaces, hyphens or underscores, starting with a letter or number.</value></data>
-  <data name="RazorNameTaken.Text" xml:space="preserve"><value>This name is already in use. Choose another name or select the existing layout to edit it.</value></data>
-  <data name="RazorChanged.Text" xml:space="preserve"><value>The saved template changed while these settings were open. Reopen settings to edit its latest version.</value></data>
-  <data name="RazorLineError.Text" xml:space="preserve"><value>Line {0}. {1}</value></data>
-  <data name="RazorError.Text" xml:space="preserve"><value>Could not save this Razor layout. {0}</value></data>
-  <data name="Custom.Text" xml:space="preserve"><value>Template markup</value></data>
+  <data name="StandardLayout.Text" xml:space="preserve"><value>Standard</value></data>
+  <data name="CompactLayout.Text" xml:space="preserve"><value>Compact</value></data>
+  <data name="SharedRazor.Text" xml:space="preserve"><value>{0} (shared Razor layout)</value></data>
+  <data name="SiteRazor.Text" xml:space="preserve"><value>{0} (site Razor layout)</value></data>
   <data name="Groups.Text" xml:space="preserve"><value>Profile groups</value></data>
-  <data name="LayoutHelp.Text" xml:space="preserve"><value>This placement has markup saved in the older slot format. Move a section’s slot to change its position. Only checked sections appear. Use each slot once inside a div, aside, section, header or footer.</value></data>
-  <data name="UseStandardMarkup.Text" xml:space="preserve"><value>Use standard markup</value></data>
-  <data name="Validation.Text" xml:space="preserve"><value>Select at least one section present in a valid layout.</value></data>
-  <data name="SectionHelp.Text" xml:space="preserve"><value>Choose the sections available on this page. A custom layout can display any of the checked sections.</value></data>
+  <data name="LayoutHelp.Text" xml:space="preserve"><value>Standard gives forms more room. Compact uses a narrower form with tighter spacing.</value></data>
+  <data name="Validation.Text" xml:space="preserve"><value>Choose an available layout and select at least one section it supports.</value></data>
+  <data name="SectionHelp.Text" xml:space="preserve"><value>Choose the sections available on this page. HTML layouts can limit which sections appear.</value></data>
   <data name="Display.Text" xml:space="preserve"><value>Section display</value></data>
-  <data name="DisplayHelp.Text" xml:space="preserve"><value>Choose how members open sections on this page. A single section opens directly. The standard layout and Razor starter follow this setting. A custom template can provide its own navigation.</value></data>
+  <data name="DisplayHelp.Text" xml:space="preserve"><value>Choose how members open sections on this page. A single section opens directly. Custom layouts can provide their own navigation.</value></data>
   <data name="Tabs.Text" xml:space="preserve"><value>Tabs</value></data>
   <data name="Accordion.Text" xml:space="preserve"><value>Accordion</value></data>
   <data name="GroupHelp.Text" xml:space="preserve"><value>Choose which groups appear in this page’s Profile form, including when a custom layout displays it. Drag a group or use the arrows to change its order.</value></data>

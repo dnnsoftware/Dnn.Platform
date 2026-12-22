@@ -66,15 +66,7 @@ namespace DotNetNuke.Modules.MyAccount
             this.User = this.PortalSettings.UserInfo;
             this.LocalResourceFile = CoreResources + "EditUser.ascx.resx";
             var enabled = ((string)this.Settings["AccountSections"] ?? string.Join(",", AccountLayout.Sections)).Split(',');
-            this.layout = AccountLayout.Read(
-                (string)this.Settings["AccountLayout"],
-                (string)this.Settings["CustomLayout"],
-                this.Server.MapPath("~/DesktopModules/MyAccount"),
-                this.PortalSettings.HomeDirectoryMapPath,
-                this.PortalId,
-                this.TabModuleId,
-                enabled,
-                (string)this.Settings["AccountPresentation"]);
+            this.layout = this.ReadLayout(enabled);
             this.sections = this.layout.SectionOrder.Where(enabled.Contains).ToArray();
             foreach (var section in AccountLayout.Sections)
             {
@@ -136,6 +128,7 @@ namespace DotNetNuke.Modules.MyAccount
             }
 
             this.VanityUrlPanel.Attributes["data-error"] = this.LocalizeText("ErrorDialogMessage");
+            this.VanityUrlTextBox.Attributes["aria-label"] = this.LocalizeText("VanityUrlLabel");
             this.VanityUrlPanel.Visible = this.ShowVanityUrl;
             this.VanityUrl.Visible = !this.ShowVanityUrl;
             this.VanityUrlPanel.Attributes["data-module"] = this.ModuleId.ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -194,6 +187,31 @@ namespace DotNetNuke.Modules.MyAccount
                 }
             });
             writer.RenderEndTag();
+        }
+
+        private AccountLayout ReadLayout(string[] enabled)
+        {
+            var choice = (string)this.Settings["AccountLayout"];
+            var modulePath = this.Server.MapPath("~/DesktopModules/MyAccount");
+            if (choice?.StartsWith(AccountLayout.RazorPrefix, StringComparison.Ordinal) == true)
+            {
+                try
+                {
+                    if (AccountLayout.RazorFiles(modulePath, this.PortalId).TryGetValue(choice, out var path))
+                    {
+                        return AccountRazor.Render(path, this.PortalId, this.TabModuleId, enabled, (string)this.Settings["AccountPresentation"]);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    DotNetNuke.Services.Exceptions.Exceptions.LogException(ex);
+                }
+
+                // A portal's HTML override may omit a section targeted by an account link.
+                return AccountLayout.FromFile(System.IO.Path.Combine(modulePath, "Templates", AccountLayout.DefaultName));
+            }
+
+            return AccountLayout.ReadSlots(choice, modulePath, this.PortalSettings.HomeDirectoryMapPath);
         }
 
         private string SectionId(string name) => AccountRazor.SectionId(this.TabModuleId, name);

@@ -18,6 +18,11 @@
         <p><%: LocalizeText("DisplayHelp") %></p>
         <asp:RadioButtonList runat="server" ID="Presentation" RepeatLayout="UnorderedList" CssClass="myAccount-options" />
     </fieldset>
+    <asp:Panel runat="server" ID="LayoutPanel" CssClass="myAccount-setting">
+        <asp:Label runat="server" AssociatedControlID="Layouts" resourcekey="Layout" />
+        <p><%: LocalizeText("LayoutHelp") %></p>
+        <asp:DropDownList runat="server" ID="Layouts" />
+    </asp:Panel>
     <details class="myAccount-setting myAccount-groupSettings">
         <summary><%: LocalizeText("Groups") %></summary>
         <asp:HiddenField runat="server" ID="GroupOrder" />
@@ -53,29 +58,6 @@
                   data-reset="<%: LocalizeText("GroupReset") %>"></span>
         </asp:PlaceHolder>
         <asp:PlaceHolder runat="server" ID="NoGroups"><p><%: LocalizeText("NoGroups") %></p></asp:PlaceHolder>
-    </details>
-    <details class="myAccount-setting myAccount-templates" <%= ValidLayout.IsValid ? string.Empty : "open" %>>
-        <summary><%: LocalizeText("CustomizeLayout") %></summary>
-        <asp:Label runat="server" AssociatedControlID="Layouts" resourcekey="Layout" />
-        <asp:DropDownList runat="server" ID="Layouts" />
-        <asp:PlaceHolder runat="server" ID="HostEditor">
-            <div class="myAccount-razorEditor">
-                <div class="myAccount-razorName">
-                    <asp:Label runat="server" AssociatedControlID="RazorName" resourcekey="RazorName" />
-                    <asp:TextBox runat="server" ID="RazorName" MaxLength="60" />
-                </div>
-                <asp:Label runat="server" AssociatedControlID="RazorSource" resourcekey="RazorSource" />
-                <p><%: LocalizeText("RazorHelp") %></p>
-                <asp:TextBox runat="server" ID="RazorSource" TextMode="MultiLine" Rows="15" Wrap="false" spellcheck="false" ValidateRequestMode="Disabled" />
-                <button type="button" class="myAccount-restoreRazor" data-starter="<%: StandardRazor %>"><%: LocalizeText("RestoreRazor") %></button>
-            </div>
-        </asp:PlaceHolder>
-        <div class="myAccount-customLayout">
-            <asp:Label runat="server" AssociatedControlID="Custom" resourcekey="Custom" />
-            <p><%: LocalizeText("LayoutHelp") %></p>
-            <asp:TextBox runat="server" ID="Custom" TextMode="MultiLine" Rows="10" spellcheck="false" />
-            <button type="button" class="dnnSecondaryAction" data-standard-markup="<%: StandardMarkup %>"><%: LocalizeText("UseStandardMarkup") %></button>
-        </div>
     </details>
     <asp:CustomValidator runat="server" ID="ValidLayout" Display="Dynamic" EnableClientScript="false" CssClass="dnnFormMessage dnnFormError" />
 </div>

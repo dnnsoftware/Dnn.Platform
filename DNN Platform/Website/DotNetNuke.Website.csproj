@@ -666,9 +666,6 @@
     <Compile Include="DesktopModules\Admin\ViewProfile\Settings.ascx.designer.cs">
       <DependentUpon>Settings.ascx</DependentUpon>
     </Compile>
-    <Compile Include="..\Modules\MyAccount\AccountRazor.cs">
-      <Link>DesktopModules\Admin\ViewProfile\AccountRazor.cs</Link>
-    </Compile>
     <Compile Include="..\Modules\MyAccount\AccountLayout.cs">
       <Link>DesktopModules\Admin\ViewProfile\AccountLayout.cs</Link>
     </Compile>
@@ -3393,7 +3390,6 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeDom.Providers.DotNetCompilerPlatform" />
-    <PackageReference Include="Microsoft.AspNet.WebPages" />
   </ItemGroup>
   <PropertyGroup>
     <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>

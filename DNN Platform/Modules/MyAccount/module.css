@@ -21,6 +21,22 @@
 .myAccount .myAccount-default > .myAccount-navigation { background: transparent; }
 .myAccount .myAccount-default > .myAccount-navigation a { flex: 0 1 auto; padding: .7rem 1.1rem; }
 .myAccount .myAccount-default .myAccount-panel { padding-block: clamp(1rem, 2.5vw, 1.65rem); }
+.myAccount .myAccount-compact {
+    --ma-panel-gutter: .5rem;
+    container: my-account / inline-size;
+    max-width: 46rem;
+    margin: .5rem auto;
+}
+.myAccount .myAccount-compact .myAccount-navigation {
+    gap: .25rem; padding: .25rem; border: 1px solid var(--ma-line); border-radius: .5rem;
+}
+.myAccount .myAccount-compact .myAccount-navigation a {
+    padding: .55rem .5rem; border: 0; border-radius: .3rem; overflow-wrap: anywhere;
+}
+.myAccount .myAccount-compact .myAccount-navigation a[aria-selected="true"] { background: var(--ma-accent); color: white; }
+.myAccount .myAccount-compact .myAccount-panel { padding-block: .8rem; }
+.myAccount .myAccount-compact .myAccount-heading { font-size: 1.15rem; }
+.myAccount .myAccount-compact .myAccount-description { margin-block-end: .8rem; }
 .myAccount .myAccount-header {
     display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
     gap: .4rem 1rem; padding: .65rem .35rem; border-block-end: 1px solid var(--ma-line);
@@ -44,9 +60,6 @@
     padding: clamp(1rem, 2cqi, 1.5rem) var(--ma-panel-gutter) 1rem;
 }
 .myAccount[data-display="single"] .myAccount-default > .myAccount-header { display: none; }
-/* These classes remain available to portal templates that use a sidebar. */
-.myAccount .myAccount-layout { display: grid; grid-template-columns: minmax(10rem, 1fr) minmax(0, 3fr); gap: 1.5rem; }
-.myAccount .myAccount-sidebar { display: grid; align-content: start; gap: .75rem; }
 .myAccount .myAccount-photo { width: 4rem; height: 4rem; border-radius: 50%; object-fit: cover; }
 .myAccount .myAccount-navigation { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--ma-line); background: var(--ma-tint); }
 .myAccount .myAccount-navigation a {
@@ -73,7 +86,7 @@
     padding: .65rem .625rem;
 }
 .myAccount :is(a, button, summary, input, select, textarea):focus-visible,
-.myAccount-settings :is(input, select, textarea, summary):focus-visible { outline: 2px solid var(--ma-accent); outline-offset: 2px; }
+.myAccount-settings :is(input, select, summary):focus-visible { outline: 2px solid var(--ma-accent); outline-offset: 2px; }
 .myAccount .myAccount-panel { padding: clamp(1.1rem, 3.5vw, 2.25rem) var(--ma-panel-gutter); scroll-margin-top: 1rem; }
 .myAccount [hidden] { display: none !important; }
 .myAccount .myAccount-heading {
@@ -139,7 +152,6 @@
 .myAccount .dnnLabel .dnnTooltip { left: auto !important; right: 0 !important; width: 1rem; margin-inline: 0; }
 .myAccount .dnnTooltip .dnnFormHelpContent { left: 0; right: auto; max-width: min(17rem, 65cqw); }
 @container my-account (max-width: 42rem) {
-    .myAccount .myAccount-layout { grid-template-columns: minmax(0, 1fr); }
     .myAccount .myAccount-sections { min-inline-size: 0; }
     .myAccount .myAccount-header { flex-direction: column; align-items: start; }
     .myAccount .myAccount-header .myAccount-summary { text-align: start; }
@@ -317,8 +329,7 @@
 .myAccount-settings .myAccount-setting + .myAccount-setting { border-block-start: 1px solid var(--ma-line); }
 .myAccount-settings fieldset.myAccount-setting { display: flow-root; }
 .myAccount-settings .myAccount-setting legend { float: left; width: 100%; }
-.myAccount-settings .myAccount-setting legend, .myAccount-settings .myAccount-setting > label, .myAccount-settings .myAccount-setting summary,
-.myAccount-settings .myAccount-customLayout > label {
+.myAccount-settings .myAccount-setting legend, .myAccount-settings .myAccount-setting > label, .myAccount-settings .myAccount-setting summary {
     display: block; margin: 0; padding: 0; border: 0; color: var(--ma-ink); font: 600 1.05rem/1.4 var(--dnn-font-family, "Inter", "Segoe UI", sans-serif);
 }
 .myAccount-settings .myAccount-setting p { clear: both; margin: .2rem 0 .75rem; color: var(--ma-muted); font: inherit; font-size: .9rem; }
@@ -337,21 +348,7 @@
     line-height: 1.4; color: var(--ma-ink); cursor: pointer;
 }
 .myAccount-settings .myAccount-options label::after { content: ""; position: absolute; inset: 0; }
-.myAccount-settings .myAccount-setting :is(select, textarea) { display: block; width: 100%; margin: .5rem 0 0; }
-.myAccount-settings .myAccount-setting select { max-width: 24rem; }
-.myAccount-settings .myAccount-setting textarea { min-height: 6rem; resize: vertical; }
-.myAccount-settings .myAccount-customLayout { margin-block-start: 1rem; }
-.myAccount-settings .myAccount-templates > label { margin-block-start: .75rem; }
-.myAccount-settings .myAccount-customLayout textarea { font-family: Consolas, monospace; line-height: 1.5; }
-.myAccount-settings .myAccount-customLayout button { margin-block-start: .65rem; }
-.myAccount-settings .myAccount-templates:has(select option:checked:not([value="(custom)"])) .myAccount-customLayout { display: none; }
-.myAccount-settings .myAccount-razorEditor { display: none; margin-block-start: 1rem; }
-.myAccount-settings .myAccount-templates:has(option:checked:is([value="(razor)"], [value^="razor:"])) .myAccount-razorEditor { display: block; }
-.myAccount-settings .myAccount-templates:not(:has(option[value="(razor)"]:checked)) .myAccount-razorName { display: none; }
-.myAccount-settings .myAccount-razorEditor label { display: block; font-weight: 600; margin-bottom: .35rem; }
-.myAccount-settings .myAccount-razorName input { box-sizing: border-box; width: min(100%, 24rem); margin: 0 0 1rem; }
-.myAccount-settings .myAccount-razorEditor textarea { max-width: 100%; padding: .8rem 1rem; font: .9rem/1.55 Consolas, monospace; tab-size: 4; }
-.myAccount-settings .myAccount-restoreRazor { margin-top: .65rem; border: 0; background: transparent; color: var(--ma-accent); text-decoration: underline; cursor: pointer; }
+.myAccount-settings .myAccount-setting select { display: block; width: 100%; max-width: 24rem; margin: .5rem 0 0; }
 .myAccount-settings details.myAccount-setting > summary { display: list-item; color: var(--ma-accent); }
 .myAccount-settings .myAccount-groupSettings > p { margin-block-start: .6rem; }
 .myAccount-settings .myAccount-groupTable {

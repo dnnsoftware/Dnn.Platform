@@ -12,16 +12,12 @@ namespace DotNetNuke.Modules.MyAccount
         protected DropDownList PrimaryPlacement;
         protected CheckBoxList SectionList;
         protected RadioButtonList Presentation;
+        protected Panel LayoutPanel;
         protected DropDownList Layouts;
-        protected TextBox Custom;
         protected HiddenField GroupOrder;
         protected Repeater GroupList;
         protected PlaceHolder GroupControls;
         protected PlaceHolder NoGroups;
         protected CustomValidator ValidLayout;
-
-        protected PlaceHolder HostEditor;
-        protected TextBox RazorSource;
-        protected TextBox RazorName;
     }
 }

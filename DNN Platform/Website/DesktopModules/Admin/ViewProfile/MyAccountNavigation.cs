@@ -79,16 +79,11 @@ namespace DotNetNuke.Modules.Admin.ViewProfile
             string[] sections;
             try
             {
-                var layout = AccountLayout.Read(
+                sections = AccountLayout.NavigationSections(
                     (string)module.TabModuleSettings["AccountLayout"],
-                    (string)module.TabModuleSettings["CustomLayout"],
                     context.Server.MapPath("~/DesktopModules/MyAccount"),
                     portal.HomeDirectoryMapPath,
-                    portal.PortalId,
-                    module.TabModuleID,
-                    ((string)module.TabModuleSettings["AccountSections"] ?? string.Join(",", AccountLayout.Sections)).Split(','),
-                    (string)module.TabModuleSettings["AccountPresentation"]);
-                sections = layout.SectionOrder.ToArray();
+                    portal.PortalId);
             }
             catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
             {

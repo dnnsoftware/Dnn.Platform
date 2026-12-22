@@ -312,7 +312,9 @@
   <data name="UseClassicEditor.Text" xml:space="preserve"><value>Classic DNN editor (default)</value></data>
   <data name="plMyAccountTabId.Text" xml:space="preserve"><value>My Account Page</value></data>
   <data name="plMyAccountTabId.Help" xml:space="preserve"><value>Choosing a page is optional. Members use the classic DNN editor by default. To use one page for account and profile editing, choose a page with both sections enabled in My Account.</value></data>
-  <data name="MyAccountWithProfilePage.Help" xml:space="preserve"><value>Choose a My Account page or the classic DNN editor for account editing. Members editing their profile use the profile page previously assigned on this site when it is available.</value></data>
+  <data name="PagePickerResults.Text" xml:space="preserve">
+    <value>{0} Results</value>
+  </data>
   <data name="plUserTabId.Text" xml:space="preserve">
     <value>User Profile Page</value>
   </data>

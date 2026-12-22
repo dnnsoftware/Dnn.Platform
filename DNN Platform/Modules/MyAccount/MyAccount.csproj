@@ -26,7 +26,7 @@
     <Compile Include="AccountEditor.cs;AccountLayout.cs;AccountPlacements.cs;AccountRazor.cs;AccountSettings.cs;AccountView.cs;Settings.ascx.designer.cs" />
     <AdditionalFiles Include="..\..\..\stylecop.json" Link="stylecop.json" />
     <Content Include="Editor.ascx;Settings.ascx;View.ascx;account.js;settings.js;module.css" />
-    <Content Include="App_LocalResources\Settings.ascx.resx;App_LocalResources\View.ascx.resx;Templates\Default.html;Razor\_Standard.cshtml;Razor\web.config" />
+    <Content Include="App_LocalResources\Settings.ascx.resx;App_LocalResources\View.ascx.resx;Templates\Default.html;Razor\_Compact.cshtml;Razor\web.config" />
   </ItemGroup>
   <ItemGroup Condition="'$(DnnWebsitePath)' == ''">
     <ProjectReference Include="..\..\Library\DotNetNuke.Library.csproj" />
@@ -44,7 +44,6 @@
     <Reference Include="DotNetNuke.Modules.CoreMessaging"><HintPath>$(DnnWebsitePath)\bin\DotNetNuke.Modules.CoreMessaging.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="Microsoft.Extensions.Logging.Abstractions"><HintPath>$(DnnWebsitePath)\bin\Microsoft.Extensions.Logging.Abstractions.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="System.Web.WebPages"><HintPath>$(DnnWebsitePath)\bin\System.Web.WebPages.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="System.Web.Helpers"><HintPath>$(DnnWebsitePath)\bin\System.Web.Helpers.dll</HintPath><Private>false</Private></Reference>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Import Project="..\..\..\DNN_Platform.build" />
