@@ -132,3 +132,36 @@ export function updateUserRoleList(userRoles, roleUserDetails) {
         return userRolesCopy;
     }
 }
+export function removeUserPortalFromList(userPortals, portalId) {
+    let userPortalsCopy = Object.assign([], utilities.getObjectCopy(userPortals));
+
+    if (userPortalsCopy.some(portal => portal.portalId === portalId)) {
+        userPortalsCopy = userPortalsCopy.filter(portal => {
+            return portal.portalId !== portalId;
+        });
+    }
+    return userPortalsCopy;
+}
+export function updateUserPortalList(userPortals, portalUserDetails) {
+    let userPortalsCopy = Object.assign([], utilities.getObjectCopy(userPortals));
+    let portalUserDetailsCopy = Object.assign({}, utilities.getObjectCopy(portalUserDetails));
+
+    if (userPortalsCopy.some(portal => portal.portalId === portalUserDetailsCopy.portalId)) {
+        userPortalsCopy = userPortalsCopy.filter(portal => {
+            return portal.portalId !== portalUserDetailsCopy.portalId;
+        });
+    }
+    if (!userPortalsCopy.some(portal => portal.portalId === portalUserDetailsCopy.portalId)) {
+        userPortalsCopy = [portalUserDetailsCopy].concat(userPortalsCopy);
+        userPortalsCopy = userPortalsCopy.sort(function (a, b) {
+            let portalIdA = a.portalId;
+            let portalIdB = b.portalId;
+            if (portalIdA < portalIdB)
+                return -1;
+            if (portalIdA > portalIdB)
+                return 1;
+            return 0;
+        });
+        return userPortalsCopy;
+    }
+}

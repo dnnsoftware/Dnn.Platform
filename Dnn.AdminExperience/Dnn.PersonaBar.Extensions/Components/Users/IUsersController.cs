@@ -33,6 +33,12 @@ namespace Dnn.PersonaBar.Users.Components
 
         IEnumerable<UserInfo> GetUsersInRole(PortalSettings portalSettings, string roleName, out int total, out KeyValuePair<HttpStatusCode, string> message, int pageIndex = -1, int pageSize = -1);
 
+        IList<UserPortalDto> GetUserPortals(int userId, string keyword, out int total, int pageIndex = -1, int pageSize = -1);
+
+        UserPortalDto AddUserToPortal(int userId, int portalId);
+
+        void RemoveUserFromPortal(int userId, int portalId);
+
         bool ForceChangePassword(UserInfo userInfo, int portalId, bool notify);
 
         void UpdateAuthorizeStatus(UserInfo userInfo, int portalId, bool authorized);
