@@ -8,7 +8,7 @@ import { InputGroup, PagePicker, GridSystem, Label, Button } from "@dnnsoftware/
 import util from "../../utils";
 import resx from "../../resources";
 import styles from "./style.module.less";
-import PageHeaderTags from "../PageHeaderTags/PageHeaderTags";
+import PageHeaderTags from "../../../../common/PageHeaderTags/PageHeaderTags";
 
 let isHost = false;
 
@@ -349,6 +349,8 @@ class DefaultPagesSettingsPanelBody extends Component {
                     {isHost &&
                         <div style={{ paddingTop: "10px" }}>
                             <PageHeaderTags
+                                getString={resx.get}
+                                confirm={(...args) => util.utilities.confirm(...args)}
                                 label={resx.get("plPageHeadText")}
                                 value={state.defaultPagesSettings.PageHeaderTags || []}
                                 onChange={(value) => this.onSettingChange("PageHeaderTags", value)}
