@@ -5,7 +5,7 @@ import {formatDate, sort} from "../../../helpers";
 import UserMenu from "../UserMenu";
 import Localization from "localization";
 import ColumnSizes from "../columnSizes";
-import {canManageRoles, canManageProfile, canViewSettings} from "../../permissionHelpers.js";
+import {canManageRoles, canManagePortals, canManageProfile, canViewSettings} from "../../permissionHelpers.js";
 import { SvgIcons, GridCell, Collapsible, TextOverflowWrapper } from "@dnnsoftware/dnn-react-common";
 
 class DetailsRow extends Component {
@@ -80,6 +80,15 @@ class DetailsRow extends Component {
                 index: 5,
                 icon: SvgIcons.ShieldIcon,
                 title: Localization.get("ManageRoles.title")
+            }]);
+        }
+
+        if (canManagePortals(this.props.appSettings.applicationSettings.settings, user))
+        {
+            actionIcons = actionIcons.concat([{
+                index: 7,
+                icon: SvgIcons.SiteGroupIcon,
+                title: Localization.get("ManagePortals.title")
             }]);
         }
 
