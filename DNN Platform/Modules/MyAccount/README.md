@@ -4,6 +4,12 @@ In **Module Settings → Layout template**, choose **Standard** or **Compact** a
 
 Both layouts support tabs, accordion and single sections. Switching layouts keeps the selected sections and profile groups. The picker hides when only one layout is available. Even DNN superusers cannot edit or upload templates through the module.
 
+## Multiple modules on one page
+
+When a page has two or more My Account modules, a page manager can choose **Module Settings → Primary My Account module**. Account and Profile links try that module first, then the next accessible module that offers the requested section. **Automatic (module order)** uses the page's module order.
+
+To show Communications only once, clear **Communications** under **Account sections** in the other modules. If you keep it enabled in several modules, saving preferences updates the other panels for the same member without replacing unsaved edits. Unsubscribing refreshes each list in its own sort order.
+
 ## Deploy a Razor layout
 
 Razor runs with the application's privileges. Give write access to trusted deployment accounts only. The application needs read access to the templates. A DNN role alone does not grant filesystem access.

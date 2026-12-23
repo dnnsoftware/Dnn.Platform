@@ -9,6 +9,17 @@
             return $(scope).find('[data-subscription-id="' + name + '"], [id="' + name + '"]');
         }
 
+        function forEachMemberPanel(update) {
+            // Resolve live bindings so a partial page update cannot leave stale panels registered.
+            $('[data-dnn-subscription-panel]').each(function () {
+                var panel = ko.dataFor(this);
+                if (panel === that || (panel && that.currentUserId > 0 &&
+                    panel.currentUserId === that.currentUserId && panel.portalId === that.portalId)) {
+                    update(panel);
+                }
+            });
+        }
+
         $.extend(this, Subscription.defaultSettings, settings);
         $.extend(this, settings);
 	    
@@ -51,8 +62,14 @@
             { value: '-1', text: that.getString('Never') }
         ];
         
-        this.notifyFrequency = ko.observable(settings.notifyFrequency);
-        this.msgFrequency = ko.observable(settings.msgFrequency);
+        this.notifyFrequency = ko.observable(String(this.notifyFrequency));
+        this.msgFrequency = ko.observable(String(this.msgFrequency));
+
+        function frequencies() {
+            return { NotifyFreq: that.notifyFrequency(), MsgFreq: that.msgFrequency() };
+        }
+
+        this.savedFrequencies = frequencies();
         
         this.save = function() {
             var startSearch = function () {
@@ -63,10 +80,18 @@
                 statusElement('fsFrequency').removeClass('searching');
             };
 
-            var success = function (model) {
-            	
-                that.messageFrequency = model.messagesEmailFrequency;
-                that.notificationFrequency = model.notificationsEmailFrequency;
+            var params = frequencies();
+            var success = function () {
+                forEachMemberPanel(function (panel) {
+                    // Refresh only untouched fields in other panels. The sender may already have new edits.
+                    if (panel !== that && panel.notifyFrequency() === panel.savedFrequencies.NotifyFreq) {
+                        panel.notifyFrequency(params.NotifyFreq);
+                    }
+                    if (panel !== that && panel.msgFrequency() === panel.savedFrequencies.MsgFreq) {
+                        panel.msgFrequency(params.MsgFreq);
+                    }
+                    panel.savedFrequencies = params;
+                });
 
                 statusElement('divUpdated').show();
                 statusElement('divUpdated').delay(1800).hide(400);
@@ -86,11 +111,6 @@
 
             startSearch();
 
-            var params = {                
-                NotifyFreq: that.notifyFrequency(),
-                MsgFreq: that.msgFrequency()
-            };
-
             that.requestService('Subscriptions/UpdateSystemSubscription', 'post', params, success, failure);
         };
         
@@ -99,7 +119,13 @@
             
             var success = function () {
                 statusElement('divUnsubscribed').show();
-                that.subscriptionsViewModel.search();
+                forEachMemberPanel(function (panel) {
+                    var list = panel.subscriptionsViewModel;
+                    if (list.currentPage() > 0 && list.currentPage() * list.pageSize() >= list.totalCount() - 1) {
+                        list.currentPage(list.currentPage() - 1);
+                    }
+                    list.search();
+                });
                 statusElement('divUnsubscribed').delay(1800).hide(400);
             };
 
@@ -114,6 +140,9 @@
                 .dialog({
                     modal: true,
                     autoOpen: true,
+                    close: function () {
+                        $(this).dialog("destroy").remove();
+                    },
                     classes: {
                         'ui-dialog': 'dnnFormPopup',
                     },
@@ -149,7 +178,8 @@
                 });
             };
         
-        ko.applyBindings(this, document.getElementById(bindingElement));
+        scope.setAttribute('data-dnn-subscription-panel', '');
+        ko.applyBindings(this, scope);
     };
 
     Subscription.defaultSettings = {
