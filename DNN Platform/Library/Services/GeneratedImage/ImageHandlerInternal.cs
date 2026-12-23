@@ -202,11 +202,7 @@ internal class ImageHandlerInternal
 
         if (imageMethodData.IsEmptyImage)
         {
-            using var imageOutputBuffer = new MemoryStream();
-            this.RenderImage(imageMethodData.Image, imageOutputBuffer);
-            var buffer = imageOutputBuffer.GetBuffer();
-            context.Response.OutputStream.Write(buffer, 0, buffer.Length);
-            context.Response.End();
+            this.RespondNotServed(context, imageMethodData.Image);
             return;
         }
 
@@ -317,14 +313,26 @@ internal class ImageHandlerInternal
         using (var imageOutputBuffer = new MemoryStream())
         {
             Debug.Assert(!(imageMethodData.Image == null && imageMethodData.ImageByteBuffer == null), "Image or ImageByteBuffer must have a value");
+            Image image = null;
             if (imageMethodData.Image != null)
             {
-                this.RenderImage(this.GetImageThroughTransforms(imageMethodData.Image), imageOutputBuffer);
+                image = this.GetImageThroughTransforms(imageMethodData.Image);
             }
             else if (imageMethodData.ImageByteBuffer != null)
             {
-                this.RenderImage(this.GetImageThroughTransforms(imageMethodData.ImageByteBuffer), imageOutputBuffer);
+                image = this.GetImageThroughTransforms(imageMethodData.ImageByteBuffer);
             }
+
+            // Nothing came back out of the transforms, so there is no image to send. Answering
+            // the same way as a request for something that is not there keeps the two cases
+            // from being told apart by the response.
+            if (image == null)
+            {
+                RespondNotFound(context);
+                return;
+            }
+
+            this.RenderImage(image, imageOutputBuffer);
 
             var buffer = imageOutputBuffer.GetBuffer();
 
@@ -407,6 +415,20 @@ internal class ImageHandlerInternal
         return ProfilePropertyAccess.CheckAccessLevel(settings, photoProperty, currentUser, profileUser);
     }
 
+    private static void RespondNotFound(HttpContextBase context)
+    {
+        // Every request the handler will not answer with an image gets the same response, so
+        // that the reason it was not answered cannot be read off the status, the body or the
+        // cache headers.
+        context.Response.Clear();
+        context.Response.Cache.SetCacheability(HttpCacheability.NoCache);
+        context.Response.Cache.SetNoServerCaching();
+        context.Response.Cache.SetNoStore();
+        context.Response.StatusCode = 404;
+        context.Response.StatusDescription = "Not Found";
+        context.Response.End();
+    }
+
     private static void ReturnDefaultProfilePicture(HttpContextBase context)
     {
         context.Response.Cache.SetCacheability(HttpCacheability.Private);
@@ -414,6 +436,23 @@ internal class ImageHandlerInternal
         context.Response.Cache.SetNoStore();
         context.Response.ContentType = "image/gif";
         context.Response.WriteFile(context.Server.MapPath("~/images/no_avatar.gif"));
+        context.Response.End();
+    }
+
+    private void RespondNotServed(HttpContextBase context, Image image)
+    {
+        // Every request the handler refuses gets the same response: the NoImage image, with the
+        // same cache headers. Which image that is depends only on the request's own NoImage
+        // parameter, never on why the request was refused, so the reason cannot be read off the
+        // response.
+        context.Response.Cache.SetCacheability(HttpCacheability.NoCache);
+        context.Response.Cache.SetNoServerCaching();
+        context.Response.Cache.SetNoStore();
+
+        using var imageOutputBuffer = new MemoryStream();
+        this.RenderImage(image, imageOutputBuffer);
+        var buffer = imageOutputBuffer.GetBuffer();
+        context.Response.OutputStream.Write(buffer, 0, buffer.Length);
         context.Response.End();
     }
 

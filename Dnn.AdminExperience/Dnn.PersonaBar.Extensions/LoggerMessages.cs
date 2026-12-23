@@ -1205,6 +1205,18 @@ internal static partial class LoggerMessages
     [LoggerMessage(EventId = 7_425_021, Level = LogLevel.Error)]
     public static partial void UsersControllerRemoveUserRoleException(this ILogger logger, Exception exception);
 
+    [LoggerMessage(EventId = 7_425_022, Level = LogLevel.Error)]
+    public static partial void UsersControllerGetSuggestPortalsException(this ILogger logger, Exception exception);
+
+    [LoggerMessage(EventId = 7_425_023, Level = LogLevel.Error)]
+    public static partial void UsersControllerGetUserPortalsException(this ILogger logger, Exception exception);
+
+    [LoggerMessage(EventId = 7_425_024, Level = LogLevel.Error)]
+    public static partial void UsersControllerSaveUserPortalException(this ILogger logger, Exception exception);
+
+    [LoggerMessage(EventId = 7_425_025, Level = LogLevel.Error)]
+    public static partial void UsersControllerRemoveUserPortalException(this ILogger logger, Exception exception);
+
     // Dnn.PersonaBar.Vocabularies.Services.VocabulariesController (7,435,000 to 7,435,099)
     [LoggerMessage(EventId = 7_435_000, Level = LogLevel.Error)]
     public static partial void VocabulariesControllerGetVocabulariesException(this ILogger logger, Exception exception);
