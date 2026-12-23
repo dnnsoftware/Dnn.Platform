@@ -1,0 +1,7 @@
+<div class="myAccount-compact">
+    @Model.Navigation()
+    @foreach (string section in Model.Sections)
+    {
+        @Model.Section(section)
+    }
+</div>

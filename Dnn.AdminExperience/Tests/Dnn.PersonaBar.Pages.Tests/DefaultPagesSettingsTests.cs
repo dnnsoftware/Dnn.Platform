@@ -40,6 +40,7 @@ namespace Dnn.PersonaBar.Pages.Tests
         private Dictionary<string, string> portalSettings;
         private FakeServiceProvider serviceProvider;
         private HttpConfiguration configuration;
+        private Mock<ITabController> tabController;
         private SiteSettingsController controller;
 
         [SetUp]
@@ -72,6 +73,7 @@ namespace Dnn.PersonaBar.Pages.Tests
             this.configuration = new HttpConfiguration();
             var request = new HttpRequestMessage(HttpMethod.Get, "http://localhost/API/PersonaBar/SiteSettings/GetDefaultPagesSettings?portalId=0&cultureCode=en-US");
             request.SetConfiguration(this.configuration);
+            this.tabController = new Mock<ITabController>();
             this.controller = new SiteSettingsController(
                 Mock.Of<INavigationManager>(),
                 Mock.Of<IApplicationStatusInfo>(),
@@ -85,7 +87,7 @@ namespace Dnn.PersonaBar.Pages.Tests
                 eventLogger,
                 Mock.Of<IPortalAliasService>(),
                 Mock.Of<RoleProvider>(),
-                Mock.Of<ITabController>())
+                this.tabController.Object)
             {
                 Request = request,
             };
@@ -100,6 +102,31 @@ namespace Dnn.PersonaBar.Pages.Tests
             PortalController.ClearInstance();
             UserController.ClearInstance();
             LocaleController.ClearInstance();
+        }
+
+        [TestCase(PortalId, false, 37)]
+        [TestCase(PortalId, true, null)]
+        [TestCase(1, false, null)]
+        public async Task GetDefaultPagesSettings_OnlyReturnsAccountPagesFromThisSite(int pagePortalId, bool deleted, int? expectedId)
+        {
+            const int pageId = 37;
+            this.portalSettings["MyAccountTabId"] = "37";
+            this.tabController.Setup(t => t.GetTab(pageId, PortalId)).Returns(new TabInfo
+            {
+                PortalID = pagePortalId,
+                TabID = pageId,
+                TabName = "Member Center",
+                IsDeleted = deleted,
+            });
+
+            using var response = this.controller.GetDefaultPagesSettings(PortalId, CultureCode);
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            var settings = JObject.Parse(await response.Content.ReadAsStringAsync())["Settings"];
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That((int?)settings["MyAccountTabId"], Is.EqualTo(expectedId));
+                Assert.That((string)settings["MyAccountTabName"], Is.EqualTo(expectedId.HasValue ? "Member Center" : null));
+            }
         }
 
         [TestCase(false)]

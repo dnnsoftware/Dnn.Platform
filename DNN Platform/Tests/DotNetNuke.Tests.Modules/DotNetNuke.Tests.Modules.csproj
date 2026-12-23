@@ -39,6 +39,7 @@
     <ProjectReference Include="..\..\..\DotNetNuke.Internal.SourceGenerators\DotNetNuke.Internal.SourceGenerators.csproj" ReferenceOutputAssembly="false" OutputItemType="Analyzer" />
     <ProjectReference Include="..\..\Library\DotNetNuke.Library.csproj" />
     <ProjectReference Include="..\..\Modules\HTML\DotNetNuke.Modules.Html.csproj" />
+    <ProjectReference Include="..\..\Modules\MyAccount\MyAccount.csproj" />
     <ProjectReference Include="..\..\Modules\DnnExportImportLibrary\DnnExportImportLibrary.csproj" />
     <ProjectReference Include="..\DotNetNuke.Tests.Utilities\DotNetNuke.Tests.Utilities.csproj" />
   </ItemGroup>

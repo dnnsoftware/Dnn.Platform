@@ -1,0 +1,94 @@
+<dotnetnuke type="Package" version="6.0">
+  <packages>
+    <package name="DotNetNuke.Modules.MyAccount" type="Module" version="01.00.00">
+      <friendlyName>My Account</friendlyName>
+      <description>Let members manage their own account, profile, security and communications on a site page.</description>
+      <license>MIT</license>
+      <dependencies>
+        <dependency type="CoreVersion">10.04.01</dependency>
+        <dependency type="Package">DotNetNuke.Modules.CoreMessaging</dependency>
+      </dependencies>
+      <components>
+        <component type="Module">
+          <desktopModule>
+            <moduleName>DotNetNuke.Modules.MyAccount</moduleName>
+            <foldername>MyAccount</foldername>
+            <moduleDefinitions>
+              <moduleDefinition>
+                <friendlyName>My Account</friendlyName>
+                <defaultCacheTime>-1</defaultCacheTime>
+                <moduleControls>
+                  <moduleControl>
+                    <controlKey />
+                    <controlSrc>DesktopModules/MyAccount/View.ascx</controlSrc>
+                    <controlType>View</controlType>
+                    <supportsPartialRendering>false</supportsPartialRendering>
+                  </moduleControl>
+                  <moduleControl>
+                    <controlKey>Settings</controlKey>
+                    <controlSrc>DesktopModules/MyAccount/Settings.ascx</controlSrc>
+                    <controlType>Edit</controlType>
+                  </moduleControl>
+                </moduleControls>
+              </moduleDefinition>
+            </moduleDefinitions>
+          </desktopModule>
+        </component>
+        <component type="Assembly">
+          <assemblies>
+            <assembly>
+              <path>bin</path>
+              <name>DotNetNuke.Modules.MyAccount.dll</name>
+            </assembly>
+          </assemblies>
+        </component>
+        <component type="File">
+          <files>
+            <basePath>DesktopModules/MyAccount</basePath>
+            <file>
+              <name>account.js</name>
+            </file>
+            <file>
+              <name>settings.js</name>
+            </file>
+            <file>
+              <name>Subscription.js</name>
+            </file>
+            <file>
+              <path>App_LocalResources</path>
+              <name>Settings.ascx.resx</name>
+            </file>
+            <file>
+              <path>App_LocalResources</path>
+              <name>View.ascx.resx</name>
+            </file>
+            <file>
+              <name>Editor.ascx</name>
+            </file>
+            <file>
+              <name>module.css</name>
+            </file>
+            <file>
+              <name>Settings.ascx</name>
+            </file>
+            <file>
+              <path>Templates</path>
+              <name>Default.html</name>
+            </file>
+            <file>
+              <path>Razor</path>
+              <name>_Compact.cshtml</name>
+            </file>
+            <file>
+              <path>Razor</path>
+              <name>web.config</name>
+            </file>
+            <file>
+              <name>View.ascx</name>
+            </file>
+          </files>
+        </component>
+      </components>
+    </package>
+  </packages>
+</dotnetnuke>

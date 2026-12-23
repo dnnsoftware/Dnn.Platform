@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="https://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Sections.Text" xml:space="preserve"><value>Account sections</value></data>
+  <data name="PrimaryPlacement.Text" xml:space="preserve"><value>Primary My Account module</value></data>
+  <data name="PrimaryPlacementHelp.Text" xml:space="preserve"><value>When account or profile links point to this page, they open the selected module first. If it can’t show the section to that member, DNN tries the next module.</value></data>
+  <data name="PrimaryAutomatic.Text" xml:space="preserve"><value>Automatic (module order)</value></data>
+  <data name="PlacementOption.Text" xml:space="preserve"><value>{0} — {1} (#{2})</value></data>
+  <data name="CurrentPlacementOption.Text" xml:space="preserve"><value>{0} — {1} (#{2}, this module)</value></data>
+  <data name="Layout.Text" xml:space="preserve"><value>Layout template</value></data>
+  <data name="StandardLayout.Text" xml:space="preserve"><value>Standard</value></data>
+  <data name="CompactLayout.Text" xml:space="preserve"><value>Compact</value></data>
+  <data name="SharedRazor.Text" xml:space="preserve"><value>{0} (shared Razor layout)</value></data>
+  <data name="SiteRazor.Text" xml:space="preserve"><value>{0} (site Razor layout)</value></data>
+  <data name="Groups.Text" xml:space="preserve"><value>Profile groups</value></data>
+  <data name="LayoutHelp.Text" xml:space="preserve"><value>Standard gives forms more room. Compact uses a narrower form with tighter spacing.</value></data>
+  <data name="Validation.Text" xml:space="preserve"><value>Choose an available layout and select at least one section it supports.</value></data>
+  <data name="SectionHelp.Text" xml:space="preserve"><value>Choose the sections available on this page. HTML layouts can limit which sections appear.</value></data>
+  <data name="Display.Text" xml:space="preserve"><value>Section display</value></data>
+  <data name="DisplayHelp.Text" xml:space="preserve"><value>Choose how members open sections on this page. A single section opens directly. Custom layouts can provide their own navigation.</value></data>
+  <data name="Tabs.Text" xml:space="preserve"><value>Tabs</value></data>
+  <data name="Accordion.Text" xml:space="preserve"><value>Accordion</value></data>
+  <data name="GroupHelp.Text" xml:space="preserve"><value>Choose which groups appear in this page’s Profile form, including when a custom layout displays it. Drag a group or use the arrows to change its order.</value></data>
+  <data name="GroupName.Text" xml:space="preserve"><value>Group</value></data>
+  <data name="GroupShown.Text" xml:space="preserve"><value>Show</value></data>
+  <data name="GroupOrderHeading.Text" xml:space="preserve"><value>Order</value></data>
+  <data name="ShowGroup.Text" xml:space="preserve"><value>Show {0}</value></data>
+  <data name="MoveUp.Text" xml:space="preserve"><value>Move {0} up</value></data>
+  <data name="MoveDown.Text" xml:space="preserve"><value>Move {0} down</value></data>
+  <data name="SiteOrder.Text" xml:space="preserve"><value>Use site order</value></data>
+  <data name="GroupMoved.Text" xml:space="preserve"><value>{0}, position {1} of {2}.</value></data>
+  <data name="GroupReset.Text" xml:space="preserve"><value>Site order restored.</value></data>
+  <data name="NoGroups.Text" xml:space="preserve"><value>This site has no profile groups yet.</value></data>
+</root>

@@ -25,6 +25,8 @@ namespace Dnn.PersonaBar.SiteSettings.Services.Dto
 
         public int UserTabId { get; set; }
 
+        public int? MyAccountTabId { get; set; }
+
         public int SearchTabId { get; set; }
 
         public int Custom404TabId { get; set; }

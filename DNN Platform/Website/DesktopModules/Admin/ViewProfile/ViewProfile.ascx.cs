@@ -108,8 +108,8 @@ namespace DotNetNuke.Modules.Admin.ViewProfile
                     template = Localization.GetString("DefaultTemplate", this.LocalResourceFile);
                 }
 
-                var editUrl = this.navigationManager.NavigateURL(this.ModuleContext.PortalSettings.ActiveTab.TabID, "Profile", "userId=" + this.ProfileUserId, "pageno=1");
-                var profileUrl = this.navigationManager.NavigateURL(this.ModuleContext.PortalSettings.ActiveTab.TabID, "Profile", "userId=" + this.ProfileUserId, "pageno=2");
+                var editUrl = MyAccountNavigation.EditUrl(this.navigationManager, this.ModuleContext.PortalSettings, this.ModuleContext.PortalSettings.ActiveTab.TabID, this.ProfileUserId, 1);
+                var profileUrl = MyAccountNavigation.EditUrl(this.navigationManager, this.ModuleContext.PortalSettings, this.ModuleContext.PortalSettings.ActiveTab.TabID, this.ProfileUserId, 2);
 
                 if (template.Contains("[BUTTON:EDITPROFILE]"))
                 {

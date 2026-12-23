@@ -17,6 +17,7 @@ namespace DotNetNuke.UI.Skins.Controls
     using DotNetNuke.Entities.Portals;
     using DotNetNuke.Entities.Tabs;
     using DotNetNuke.Entities.Users;
+    using DotNetNuke.Modules.Admin.ViewProfile;
     using DotNetNuke.Services.Authentication;
     using DotNetNuke.Services.Localization;
     using DotNetNuke.Services.Social.Messaging.Internal;
@@ -175,8 +176,8 @@ namespace DotNetNuke.UI.Skins.Controls
                 this.viewProfileLink.NavigateUrl = Globals.UserProfileURL(this.PortalSettings.UserId);
                 this.viewProfileImageLink.NavigateUrl = Globals.UserProfileURL(this.PortalSettings.UserId);
                 this.logoffLink.NavigateUrl = this.navigationManager.NavigateURL(this.PortalSettings.ActiveTab.TabID, "Logoff");
-                this.editProfileLink.NavigateUrl = this.navigationManager.NavigateURL(this.PortalSettings.UserTabId, "Profile", "userId=" + this.PortalSettings.UserId, "pageno=2");
-                this.accountLink.NavigateUrl = this.navigationManager.NavigateURL(this.PortalSettings.UserTabId, "Profile", "userId=" + this.PortalSettings.UserId, "pageno=1");
+                this.editProfileLink.NavigateUrl = MyAccountNavigation.EditUrl(this.navigationManager, this.PortalSettings, this.PortalSettings.UserTabId, this.PortalSettings.UserId, 2);
+                this.accountLink.NavigateUrl = MyAccountNavigation.EditUrl(this.navigationManager, this.PortalSettings, this.PortalSettings.UserTabId, this.PortalSettings.UserId, 1);
                 this.messagesLink.NavigateUrl = this.navigationManager.NavigateURL(this.GetMessageTab(), string.Empty, string.Format("userId={0}", this.PortalSettings.UserId));
                 this.notificationsLink.NavigateUrl = this.navigationManager.NavigateURL(this.GetMessageTab(), string.Empty, string.Format("userId={0}", this.PortalSettings.UserId), "view=notifications", "action=notifications");
 

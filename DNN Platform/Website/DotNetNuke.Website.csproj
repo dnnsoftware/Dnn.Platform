@@ -666,6 +666,13 @@
     <Compile Include="DesktopModules\Admin\ViewProfile\Settings.ascx.designer.cs">
       <DependentUpon>Settings.ascx</DependentUpon>
     </Compile>
+    <Compile Include="..\Modules\MyAccount\AccountLayout.cs">
+      <Link>DesktopModules\Admin\ViewProfile\AccountLayout.cs</Link>
+    </Compile>
+    <Compile Include="..\Modules\MyAccount\AccountPlacements.cs">
+      <Link>DesktopModules\Admin\ViewProfile\AccountPlacements.cs</Link>
+    </Compile>
+    <Compile Include="DesktopModules\Admin\ViewProfile\MyAccountNavigation.cs" />
     <Compile Include="DesktopModules\Admin\ViewProfile\ViewProfile.ascx.cs">
       <DependentUpon>ViewProfile.ascx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>

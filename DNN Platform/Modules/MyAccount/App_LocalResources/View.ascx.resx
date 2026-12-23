@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="https://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Navigation.Text" xml:space="preserve"><value>Account sections</value></data>
+  <data name="account.Text" xml:space="preserve"><value>Account</value></data>
+  <data name="profile.Text" xml:space="preserve"><value>Profile</value></data>
+  <data name="security.Text" xml:space="preserve"><value>Security</value></data>
+  <data name="communications.Text" xml:space="preserve"><value>Communications</value></data>
+  <data name="SignIn.Text" xml:space="preserve"><value>Sign in to manage your account.</value></data>
+  <data name="Title.Text" xml:space="preserve"><value>My account</value></data>
+  <data name="Membership.Text" xml:space="preserve"><value>Membership details</value></data>
+  <data name="SaveAccount.Text" xml:space="preserve"><value>Save changes</value></data>
+  <data name="accountHelp.Text" xml:space="preserve"><value>Manage your display name, email and profile link.</value></data>
+  <data name="profileHelp.Text" xml:space="preserve"><value>Edit your personal details and choose who can see them.</value></data>
+  <data name="NoVisibleProfileGroups.Text" xml:space="preserve"><value>There are no profile details to edit here.</value></data>
+  <data name="securityHelp.Text" xml:space="preserve"><value>Manage your password and sign-in details.</value></data>
+  <data name="communicationsHelp.Text" xml:space="preserve"><value>Choose which notifications and updates you receive.</value></data>
+  <data name="SetProfileLink.Text" xml:space="preserve"><value>Set profile link</value></data>
+  <data name="VisibleTo.Text" xml:space="preserve"><value>Visible to</value></data>
+  <data name="PhotoUpload.Text" xml:space="preserve"><value>Upload photo</value></data>
+  <data name="PhotoDrop.Text" xml:space="preserve"><value>or drop an image here</value></data>
+  <data name="PhotoEmpty.Text" xml:space="preserve"><value>No photo</value></data>
+  <data name="PhotoLibrary.Text" xml:space="preserve"><value>Choose from my files</value></data>
+  <data name="PhotoReady.Text" xml:space="preserve"><value>Photo ready. Select Update to save it.</value></data>
+  <data name="PhotoBusy.Text" xml:space="preserve"><value>Uploading photo...</value></data>
+  <data name="PhotoFailed.Text" xml:space="preserve"><value>The photo could not be uploaded.</value></data>
+  <data name="PhotoSingle.Text" xml:space="preserve"><value>Choose one photo at a time.</value></data>
+  <data name="EmptySubscriptions.Text" xml:space="preserve"><value>You have no subscriptions yet.</value></data>
+</root>

@@ -1,0 +1,406 @@
+.myAccount, .myAccount-settings {
+    --ma-ink: var(--dnn-color-foreground, #182f3c);
+    --ma-muted: #526774;
+    --ma-accent: color-mix(in srgb, var(--dnn-color-primary-dark, #19718d) 62%, #133544);
+    --ma-line: #d3dfe4;
+    --ma-tint: #f3f7f8;
+    color: var(--ma-ink);
+    font-family: var(--dnn-font-family, "Inter", "Segoe UI", sans-serif);
+    font-weight: 400;
+    line-height: 1.5;
+}
+.myAccount {
+    container: my-account / inline-size;
+    --ma-panel-gutter: clamp(1.1rem, 3.5cqi, 2.25rem);
+}
+.myAccount .myAccount-default {
+    --ma-panel-gutter: .35rem;
+    max-width: 56rem;
+    margin: clamp(.65rem, 2.3vw, 1.8rem) auto;
+}
+.myAccount .myAccount-default > .myAccount-navigation { background: transparent; }
+.myAccount .myAccount-default > .myAccount-navigation a { flex: 0 1 auto; padding: .7rem 1.1rem; }
+.myAccount .myAccount-default .myAccount-panel { padding-block: clamp(1rem, 2.5vw, 1.65rem); }
+.myAccount .myAccount-compact {
+    --ma-panel-gutter: .5rem;
+    container: my-account / inline-size;
+    max-width: 46rem;
+    margin: .5rem auto;
+}
+.myAccount .myAccount-compact .myAccount-navigation {
+    gap: .25rem; padding: .25rem; border: 1px solid var(--ma-line); border-radius: .5rem;
+}
+.myAccount .myAccount-compact .myAccount-navigation a {
+    padding: .55rem .5rem; border: 0; border-radius: .3rem; overflow-wrap: anywhere;
+}
+.myAccount .myAccount-compact .myAccount-navigation a[aria-selected="true"] { background: var(--ma-accent); color: white; }
+.myAccount .myAccount-compact .myAccount-panel { padding-block: .8rem; }
+.myAccount .myAccount-compact .myAccount-heading { font-size: 1.15rem; }
+.myAccount .myAccount-compact .myAccount-description { margin-block-end: .8rem; }
+.myAccount .myAccount-header {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+    gap: .4rem 1rem; padding: .65rem .35rem; border-block-end: 1px solid var(--ma-line);
+}
+.myAccount .myAccount-header h2 {
+    margin: 0;
+    font: 600 1.1rem/1.35 var(--dnn-font-family, "Inter", "Segoe UI", sans-serif);
+    letter-spacing: -.035em;
+    color: inherit;
+}
+.myAccount .myAccount-header .myAccount-summary { text-align: end; }
+.myAccount .myAccount-summary {
+    display: grid;
+    gap: .25rem;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+.myAccount .myAccount-summary strong { color: var(--ma-ink); font-size: 1.0625rem; font-weight: 600; line-height: 1.35; }
+.myAccount .myAccount-summary span { color: var(--ma-muted); font-size: .875rem; line-height: 1.45; }
+.myAccount .myAccount-summary:has(+ .myAccount-navigation, + .myAccount-panel, + .myAccount-sections) {
+    padding: clamp(1rem, 2cqi, 1.5rem) var(--ma-panel-gutter) 1rem;
+}
+.myAccount[data-display="single"] .myAccount-default > .myAccount-header { display: none; }
+.myAccount .myAccount-photo { width: 4rem; height: 4rem; border-radius: 50%; object-fit: cover; }
+.myAccount .myAccount-navigation { display: flex; flex-wrap: wrap; border-bottom: 1px solid var(--ma-line); background: var(--ma-tint); }
+.myAccount .myAccount-navigation a {
+    flex: 1 1 auto;
+    padding: .95rem .75rem;
+    border-block-end: 3px solid transparent;
+    color: var(--ma-muted);
+    font: inherit;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+}
+.myAccount .myAccount-navigation a[aria-selected="true"] { border-color: var(--ma-accent); background: white; color: var(--ma-accent); }
+.myAccount .myAccount-navigation a:hover { background: #e8f0f3; color: var(--ma-ink); }
+.myAccount .myAccount-summary + .myAccount-navigation {
+    display: flex;
+    gap: 0 clamp(.25rem, 1cqi, .75rem);
+    padding-inline: max(0px, calc(var(--ma-panel-gutter) - .625rem));
+    background: transparent;
+}
+.myAccount .myAccount-summary + .myAccount-navigation a {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+    padding: .65rem .625rem;
+}
+.myAccount :is(a, button, summary, input, select, textarea):focus-visible,
+.myAccount-settings :is(input, select, summary):focus-visible { outline: 2px solid var(--ma-accent); outline-offset: 2px; }
+.myAccount .myAccount-panel { padding: clamp(1.1rem, 3.5vw, 2.25rem) var(--ma-panel-gutter); scroll-margin-top: 1rem; }
+.myAccount [hidden] { display: none !important; }
+.myAccount .myAccount-heading {
+    overflow-wrap: anywhere;
+    color: var(--ma-ink);
+    font: 650 1.5rem/1.3 var(--dnn-font-family, "Inter", "Segoe UI", sans-serif);
+    letter-spacing: -.025em;
+    margin: 0;
+}
+.myAccount .myAccount-description { color: var(--ma-muted); margin: .25rem 0 1.6rem; font-size: .95rem; }
+.myAccount[data-display="accordion"] .myAccount-panel { border-block-start: 1px solid var(--ma-line); }
+.myAccount[data-display="accordion"] .myAccount-heading button {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    width: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer;
+}
+.myAccount .myAccount-heading button::after {
+    content: ""; width: .55rem; height: .55rem; margin-inline-end: .3rem;
+    border: solid var(--ma-accent); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.myAccount .myAccount-heading button[aria-expanded="true"]::after { transform: rotate(225deg); }
+.myAccount .myAccount-section, .myAccount .dnnForm, .myAccount fieldset { min-width: 0; }
+.myAccount .myAccount-section .dnnFormSectionHead { margin: 1rem 0 .75rem; font-weight: 600; font-size: 1.1rem; line-height: 1.5; color: var(--ma-ink); }
+.myAccount .myAccount-section .dnnFormSectionHead a { color: var(--ma-accent); }
+.myAccount .myAccount-section .dnnFormItem { max-width: 100%; }
+.myAccount .myAccount-section input:is([type="password"], [type="text"], [type="email"]),
+.myAccount .myAccount-section textarea, .myAccount .myAccount-section select,
+.myAccount-settings :is(textarea, select) {
+    max-width: 100%; box-sizing: border-box;
+    border: 1px solid #aebfc8; border-radius: var(--dnn-controls-radius, 5px);
+    background-color: white; color: var(--ma-ink); font: inherit; font-size: .95rem;
+    padding: .5rem .7rem;
+}
+.myAccount .myAccount-section .dnnActions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin: 1rem 0; padding: 0; }
+.myAccount .myAccount-section .dnnActions li { float: none; margin: 0; }
+.myAccount .myAccount-section :is(.dnnPrimaryAction, .dnnSecondaryAction) {
+    display: inline-block; margin: 0; padding: .55rem 1rem; border: 1px solid var(--ma-line);
+    border-radius: var(--dnn-controls-radius, 5px); background: white; color: var(--ma-accent);
+    box-shadow: none; text-shadow: none; text-decoration: none; font: 600 .9rem/1.4 var(--dnn-font-family, "Inter", "Segoe UI", sans-serif);
+}
+.myAccount .myAccount-section .dnnPrimaryAction { background: var(--ma-accent); border-color: var(--ma-accent); color: white; }
+.myAccount .myAccount-section :is(.dnnPrimaryAction, .dnnSecondaryAction):hover { filter: brightness(.91); }
+.myAccount .myAccount-section a[id$="_cmdDelete"] { border-color: transparent; color: #8d393a; }
+.myAccount [id$="_userForm"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem 1.25rem; }
+.myAccount [id$="_userForm"] > .dnnFormItem:first-child { grid-column: 1 / -1; }
+.myAccount [id$="_userForm"] > .dnnFormItem, .myAccount [id$="_VanityUrlRow"] { margin: 0; padding: 0; }
+.myAccount [id$="_userForm"] .dnnLabel, .myAccount [id$="_VanityUrlRow"] > .dnnLabel,
+.myAccount .dnnPassword .dnnFormItem > .dnnLabel {
+    display: flex; align-items: center; gap: .35rem; float: none; width: fit-content; max-width: 100%;
+    margin: 0 0 .3rem; padding: 0 1.4rem 0 0; text-align: start; line-height: 1.5;
+}
+.myAccount [id$="_userForm"] .dnnLabel label, .myAccount [id$="_VanityUrlRow"] .dnnLabel label,
+.myAccount .dnnPassword .dnnLabel label { color: var(--ma-ink); font-size: .9rem; font-weight: 600; }
+.myAccount [id$="_userForm"] input[type="text"], .myAccount .dnnPassword input[type="password"] { width: 100%; max-width: 100%; margin: 0; }
+.myAccount .dnnPassword input[type="password"] { max-width: 26rem; }
+.myAccount [id$="_VanityUrlRow"] { margin-block-start: 1rem; }
+.myAccount [id$="_VanityUrlPanel"] { float: none; margin: 0; width: auto; max-width: 100%; padding: 0; }
+.myAccount [id$="_VanityUrlPanel"] > .NormalBold { font: inherit; font-size: .875rem; color: var(--ma-muted); }
+.myAccount [id$="_VanityUrlPanel"] > div { display: flex; flex-wrap: wrap; gap: .35rem .5rem; align-items: center; margin-block-start: .4rem; }
+.myAccount [id$="_VanityUrlPanel"] input[type="text"] { width: 13rem; margin: 0; }
+.myAccount .myAccount-membership { border-block-start: 1px solid var(--ma-line); padding-block-start: .9rem; }
+.myAccount .myAccount-membership summary, .myAccount-settings summary { cursor: pointer; color: var(--ma-accent); font-weight: 600; }
+.myAccount .myAccount-membership[open] > summary { margin-block-end: 1rem; }
+.myAccount .dnnLabel .dnnTooltip { left: auto !important; right: 0 !important; width: 1rem; margin-inline: 0; }
+.myAccount .dnnTooltip .dnnFormHelpContent { left: 0; right: auto; max-width: min(17rem, 65cqw); }
+@container my-account (max-width: 42rem) {
+    .myAccount .myAccount-sections { min-inline-size: 0; }
+    .myAccount .myAccount-header { flex-direction: column; align-items: start; }
+    .myAccount .myAccount-header .myAccount-summary { text-align: start; }
+    .myAccount .myAccount-navigation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .myAccount .myAccount-navigation a { padding: .7rem .2rem; font-size: .9rem; overflow-wrap: anywhere; }
+    .myAccount [id$="_userForm"] { grid-template-columns: minmax(0, 1fr); }
+    .myAccount .myAccount-section .dnnFormItem > .dnnLabel { display: block; float: none; width: 100%; margin-inline: 0; text-align: start; }
+    .myAccount .dnnTooltip .dnnFormHelpContent { left: auto; right: 0; }
+    .myAccount .dnnFileUploadScope, .myAccount .dnnFileUploadScope .dnnLeft { float: none; max-width: 100%; margin-inline: 0; box-sizing: border-box; }
+    .myAccount .dnnPassword .meter { max-width: 100%; box-sizing: border-box; }
+    .myAccount .myAccount-communications, .myAccount .subscription-table-container, .myAccount .dnnServices { overflow-x: auto; }
+}
+/* DNN profile rows can contain composite editors, validators and a per-field audience. */
+.myAccount .dnnProfile .dnnFormItem:has(> .dnnLabel) {
+    display: grid;
+    grid-template-columns: minmax(7.5rem, .8fr) minmax(0, 2fr) minmax(9.5rem, .85fr);
+    gap: .25rem 1.15rem;
+    align-items: start;
+    margin: 0;
+    padding: .6rem 0;
+}
+.myAccount .dnnProfile .dnnFormItem > .dnnLabel {
+    grid-area: 1 / 1;
+    float: none;
+    width: fit-content;
+    max-width: 100%;
+    margin: .45rem 0 0;
+    padding: 0 1.35rem 0 0;
+    text-align: start;
+    color: var(--ma-ink);
+    font-size: .9rem;
+    font-weight: 600;
+    line-height: 1.5;
+}
+.myAccount .dnnProfile .dnnFormItem > :not(.dnnLabel, .myAccount-visibility) { grid-column: 2; min-width: 0; }
+.myAccount .dnnProfile .dnnFormItem > :is(input[type="text"], textarea, select, .dnnLeft, .dnnFileUploadScope),
+.myAccount .dnnProfile .dnnFormItem > div:not(.myAccount-visibility) > :is(select, input[type="text"]) {
+    float: none;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    box-sizing: border-box;
+}
+.myAccount .dnnProfile .dnnFormItem > .myAccount-visibility {
+    grid-area: 1 / 3;
+    width: 100%;
+    min-width: 0;
+}
+.myAccount .myAccount-visibility > label {
+    display: block;
+    margin: 0;
+    color: var(--ma-muted);
+    font-size: .75rem;
+    line-height: 1.25;
+}
+.myAccount .dnnProfile .myAccount-visibility > select {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: .15rem 0;
+    background-color: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--ma-line);
+    color: var(--ma-accent);
+    font: inherit;
+    font-size: .875rem;
+    line-height: 1.4;
+    cursor: pointer;
+}
+.myAccount .myAccount-audience { display: grid; gap: .25rem; margin-top: .5rem; }
+.myAccount .myAccount-audience label { display: flex; align-items: center; gap: .4rem; margin: 0; font-size: .85rem; }
+.myAccount .myAccount-audience label input { margin: 0; }
+.myAccount .dnnProfile .dnnFormSectionHead { border-bottom: 1px solid var(--ma-line); }
+.myAccount .dnnProfile .dnnFormSectionHead a { padding-block: .35rem; font-weight: 600; }
+@container my-account (max-width: 44rem) {
+    .myAccount .dnnProfile .dnnFormItem:has(> .dnnLabel) {
+        grid-template-columns: minmax(0, 1fr);
+        gap: .25rem;
+        padding: .85rem 0;
+        border-block-end: 1px solid var(--ma-line);
+    }
+    .myAccount .dnnProfile .dnnFormItem > .dnnLabel { margin: 0; }
+    .myAccount .dnnProfile .dnnFormItem > :not(.dnnLabel, .myAccount-visibility) { grid-column: 1; }
+    .myAccount .dnnProfile .dnnFormItem > .myAccount-visibility {
+        grid-area: auto / 1;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0 .45rem;
+        margin-block-start: .15rem;
+    }
+    .myAccount .dnnProfile .myAccount-visibility > select { width: auto; max-width: 100%; }
+    .myAccount .myAccount-audience { flex-basis: 100%; }
+}
+.myAccount .dnnProfile .dnnFileUploadScope.myAccount-photoPicker {
+    float: none; width: 100%; margin: 0; padding: 0; background: transparent;
+}
+.myAccount .myAccount-photoPicker .dnnFileUploadDropZone {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .75rem;
+    padding: .8rem; border: 1px dashed #a4bbc5; border-radius: 6px; background: var(--ma-tint);
+}
+.myAccount .myAccount-photoPreview {
+    position: relative; display: grid; place-items: center; flex: none;
+    width: 3.5rem; height: 3.5rem; border-radius: 50%; overflow: hidden;
+    background: #e2ebef; color: var(--ma-muted);
+}
+.myAccount .myAccount-photoPreview > span { font-size: .73rem; text-align: center; }
+.myAccount .myAccount-photoPreview > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.myAccount .myAccount-photoPreview:has(img) > span { visibility: hidden; }
+.myAccount .myAccount-photoActions { display: grid; justify-items: start; gap: .15rem; }
+.myAccount .myAccount-upload {
+    padding: .4rem .8rem; border: 1px solid var(--ma-accent); border-radius: 5px;
+    background: white; color: var(--ma-accent); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer;
+}
+.myAccount .myAccount-upload:hover { background: var(--ma-tint); }
+.myAccount .myAccount-upload:disabled { opacity: .65; cursor: wait; }
+.myAccount .myAccount-photoActions small, .myAccount .myAccount-photoStatus { color: var(--ma-muted); font-size: .8rem; }
+.myAccount .myAccount-photoStatus:not(:empty) { display: block; padding-block-start: .35rem; }
+.myAccount .myAccount-photoLibrary { margin-top: .5rem; font-size: .86rem; }
+.myAccount .myAccount-photoLibrary summary { width: fit-content; color: var(--ma-accent); cursor: pointer; }
+.myAccount .myAccount-photoLibrary .dnnFormItem { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .5rem 0 0; }
+.myAccount .myAccount-photoLibrary .dnnFormItem > span { float: none; width: auto; margin: 0; padding: 0; }
+.myAccount .myAccount-photoLibrary .dnnFormItem .dnnDropDownList { width: min(100%, 17rem); max-width: 100%; margin: 0; }
+.myAccount .myAccount-photoLibrary .dnnDropDownList .selected-item { max-width: 100%; }
+.myAccount .myAccount-communicationGroup { margin: 0; border-top: 1px solid var(--ma-line); }
+.myAccount .myAccount-communicationGroup > summary {
+    display: flex; justify-content: space-between; align-items: center; gap: .8rem;
+    padding: .9rem .15rem; list-style: none; color: var(--ma-accent); font-size: 1rem; font-weight: 600; cursor: pointer;
+}
+.myAccount .myAccount-emptySubscriptions { margin: 0; font-size: .95rem; color: var(--ma-muted); }
+.myAccount .myAccount-communicationGroup > summary::-webkit-details-marker { display: none; }
+.myAccount .myAccount-communicationGroup > summary::after {
+    content: ""; flex: none; width: .5rem; height: .5rem; margin-inline-end: .3rem;
+    border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.myAccount .myAccount-communicationGroup[open] > summary::after { transform: rotate(225deg); }
+.myAccount .myAccount-communicationGroup > fieldset { margin: 0; padding: 0 .15rem 1rem; border: 0; }
+.myAccount .myAccount-communicationGroup .dnnFormItem > .dnnFormMessage:not(.dnnFormError) {
+    display: block; margin: 0 0 .65rem; padding: 0; background: transparent; border: 0; color: var(--ma-muted);
+}
+.myAccount .myAccount-communications .subscription-table-container { display: block; max-width: 100%; overflow-x: auto; }
+.myAccount .myAccount-communicationGroup .dnnTableDisplay { width: 100%; border-collapse: collapse; }
+.myAccount .myAccount-communicationGroup .dnnTableDisplay :is(th, td) { padding: .5rem .65rem; border: 0; border-bottom: 1px solid var(--ma-line); }
+.myAccount .myAccount-communicationGroup .dnnGridHeader th { background: var(--ma-tint); color: var(--ma-ink); text-align: start; }
+.myAccount .myAccount-communicationGroup .dnnFormItem:has(> select) {
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: .3rem; width: min(100%, 26rem); margin: 0 0 .9rem;
+}
+.myAccount .myAccount-communicationGroup .dnnFormItem:has(> select) > .dnnLabel {
+    float: none; width: fit-content; margin: 0; padding: 0 1.35rem 0 0; text-align: start; font-size: .9rem; font-weight: 600;
+}
+.myAccount .myAccount-communicationGroup .dnnFormItem > select { width: 100%; margin: 0; }
+.myAccount .dnnPassword .dnnFormItem:has(input[type="password"]) {
+    display: grid; grid-template-columns: minmax(0, 1fr); width: min(100%, 26rem); gap: .3rem; margin: 0 0 1rem; padding: 0;
+}
+.myAccount .dnnPassword .dnnFormItem:has(input[type="password"]) > .dnnLabel { margin: 0; }
+.myAccount .dnnPassword [id$="_passwordContainer"], .myAccount .dnnPassword .dnnFormItem input[type="password"] {
+    display: block; box-sizing: border-box; width: 100%; max-width: 100%; margin: 0;
+}
+.myAccount .dnnPassword [id$="_passwordContainer"] { padding: 0; border: 0; }
+.myAccount .dnnPassword .meter:not(.visible) { display: none; }
+/* DNN measures the meter while the Security tab is still hidden. */
+.myAccount .dnnPassword .meter.visible { width: 100% !important; box-sizing: border-box; margin-top: .25rem; }
+.myAccount .dnnPassword .dnnFormSectionHead { border-bottom-color: var(--ma-line); }
+.myAccount .dnnPassword [id$="_lblChangeHelp"] { color: var(--ma-muted); font-size: .95rem; }
+.myAccount .dnnPassword .dnnFormItem:has(> [id$="_lblLastChanged"], > [id$="_lblExpires"]) { margin-block: .7rem; }
+.myAccount-settings {
+    container: my-account-settings / inline-size;
+    width: min(100%, 54rem); box-sizing: border-box; margin-block: 1rem 1.5rem;
+    border: 1px solid var(--ma-line); border-radius: 10px; background: white;
+}
+.myAccount-settings .myAccount-setting {
+    display: block; box-sizing: border-box; width: 100%; min-width: 0;
+    margin: 0; padding: 1.2rem clamp(1rem, 3vw, 1.65rem); border: 0;
+}
+.myAccount-settings .myAccount-setting + .myAccount-setting { border-block-start: 1px solid var(--ma-line); }
+.myAccount-settings fieldset.myAccount-setting { display: flow-root; }
+.myAccount-settings .myAccount-setting legend { float: left; width: 100%; }
+.myAccount-settings .myAccount-setting legend, .myAccount-settings .myAccount-setting > label, .myAccount-settings .myAccount-setting summary {
+    display: block; margin: 0; padding: 0; border: 0; color: var(--ma-ink); font: 600 1.05rem/1.4 var(--dnn-font-family, "Inter", "Segoe UI", sans-serif);
+}
+.myAccount-settings .myAccount-setting p { clear: both; margin: .2rem 0 .75rem; color: var(--ma-muted); font: inherit; font-size: .9rem; }
+.myAccount-settings ul.myAccount-options {
+    display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; margin: 0; list-style: none;
+}
+.myAccount-settings ul.myAccount-options > li {
+    position: relative; display: flex; align-items: center; gap: .55rem; list-style: none; margin: 0; padding: 0 .85rem;
+    min-height: 2.6rem; border: 1px solid var(--ma-line); border-radius: 6px; background: white;
+}
+.myAccount-settings .myAccount-options li:has(input:checked) { background: #edf5f7; border-color: #8eb3bf; }
+.myAccount-settings .myAccount-options li:focus-within { outline: 2px solid var(--ma-accent); outline-offset: 2px; }
+.myAccount-settings .myAccount-options input { width: 1rem; height: 1rem; float: none; flex: none; margin: 0; accent-color: var(--ma-accent); }
+.myAccount-settings .myAccount-options li label {
+    display: inline-flex; align-items: center; padding: .45rem 0; margin: 0; width: auto;
+    line-height: 1.4; color: var(--ma-ink); cursor: pointer;
+}
+.myAccount-settings .myAccount-options label::after { content: ""; position: absolute; inset: 0; }
+.myAccount-settings .myAccount-setting select { display: block; width: 100%; max-width: 24rem; margin: .5rem 0 0; }
+.myAccount-settings details.myAccount-setting > summary { display: list-item; color: var(--ma-accent); }
+.myAccount-settings .myAccount-groupSettings > p { margin-block-start: .6rem; }
+.myAccount-settings .myAccount-groupTable {
+    width: 100%; max-width: 34rem; margin: 0; table-layout: fixed;
+    border-collapse: separate; border-spacing: 0; border: 1px solid var(--ma-line); border-radius: 6px;
+}
+.myAccount-settings .myAccount-showColumn { width: 4rem; }
+.myAccount-settings .myAccount-moveColumn { width: 2.75rem; }
+.myAccount-settings .myAccount-groupTable :is(th, td) {
+    padding: .25rem; border: 0; text-align: center; vertical-align: middle; font-weight: inherit;
+}
+.myAccount-settings .myAccount-groupTable thead th {
+    padding-block: .45rem; color: var(--ma-muted); background: var(--ma-tint); font-size: .85rem; font-weight: 600;
+}
+.myAccount-settings .myAccount-groupTable thead th:first-child { padding-inline-start: .75rem; text-align: start; }
+.myAccount-settings .myAccount-groupRows :is(th, td) { border-block-start: 1px solid var(--ma-line); }
+.myAccount-settings .myAccount-groupIdentity { display: flex; align-items: center; gap: .4rem; text-align: start; }
+.myAccount-settings .myAccount-groupName { min-inline-size: 0; overflow-wrap: anywhere; }
+.myAccount-settings .myAccount-groupRows input[type="checkbox"] {
+    float: none; width: 1.15rem; height: 1.15rem; margin: 0; vertical-align: middle; accent-color: var(--ma-accent);
+}
+.myAccount-settings .myAccount-groupGrip {
+    display: grid; place-items: center; width: 2rem; min-height: 2.25rem; flex: none;
+    touch-action: none; user-select: none; cursor: grab; color: var(--ma-muted);
+}
+.myAccount-settings .myAccount-groupGrip::after {
+    content: ""; width: .75rem; height: 1.125rem;
+    background: radial-gradient(circle, currentColor 1.3px, transparent 1.6px) 0 0 / .375rem .375rem;
+}
+.myAccount-settings .myAccount-groupRows [data-dragging] { background: var(--ma-tint); }
+.myAccount-settings .myAccount-groupRows [data-dragging] .myAccount-groupGrip { cursor: grabbing; }
+.myAccount-settings .myAccount-groupRows [data-drop="before"] > * { box-shadow: inset 0 2px var(--ma-accent); }
+.myAccount-settings .myAccount-groupRows [data-drop="after"] > * { box-shadow: inset 0 -2px var(--ma-accent); }
+.myAccount-settings .myAccount-groupSettings button {
+    font: inherit; color: var(--ma-accent); background: transparent; cursor: pointer;
+    border: 1px solid transparent; border-radius: 4px; box-shadow: none;
+}
+.myAccount-settings .myAccount-groupRows button { width: 2.25rem; height: 2.25rem; padding: 0; font-size: 1.1rem; }
+.myAccount-settings .myAccount-groupReset { margin-block-start: .5rem; padding: .35rem .5rem; font-size: .875rem; }
+.myAccount-settings .myAccount-groupSettings button:hover:not([aria-disabled="true"]) { background: var(--ma-tint); border-color: var(--ma-line); }
+.myAccount-settings .myAccount-groupSettings button[aria-disabled="true"] { opacity: .4; cursor: default; }
+.myAccount-settings .myAccount-groupSettings button:focus-visible { outline: 2px solid var(--ma-accent); outline-offset: 1px; }
+.myAccount-settings .myAccount-groupStatus { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.myAccount-settings .dnnFormError { margin: 0 1rem 1rem; }
+@container my-account-settings (max-width: 32rem) {
+    .myAccount-settings ul.myAccount-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .myAccount-settings ul.myAccount-options > li { padding-inline: .5rem; }
+    .myAccount-settings .myAccount-options label { font-size: .875rem; overflow-wrap: anywhere; }
+}
+@container my-account-settings (max-width: 20rem) {
+    .myAccount-settings ul.myAccount-options { grid-template-columns: minmax(0, 1fr); }
+    .myAccount-settings .myAccount-showColumn { width: 2.6rem; }
+    .myAccount-settings .myAccount-moveColumn { width: 1.85rem; }
+    .myAccount-settings .myAccount-groupRows button, .myAccount-settings .myAccount-groupGrip { width: 1.5rem; }
+}

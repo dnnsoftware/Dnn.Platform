@@ -357,6 +357,7 @@ namespace Dnn.PersonaBar.SiteSettings.Services
                 var portal = PortalController.Instance.GetPortal(pid, cultureCode);
                 var localizedPortalSettings = PortalController.Instance.GetPortalSettings(pid, cultureCode);
 
+                var accountPage = this.GetAccountPage(GetLocalizedTabIdSetting(localizedPortalSettings, "MyAccountTabId"), pid);
                 int redirectAfterLoginTabId = GetLocalizedTabIdSetting(localizedPortalSettings, "Redirect_AfterLogin");
                 int redirectAfterLogoutTabId = GetLocalizedTabIdSetting(localizedPortalSettings, "Redirect_AfterLogout");
                 int redirectAfterRegistrationTabId = GetLocalizedTabIdSetting(localizedPortalSettings, "Redirect_AfterRegistration");
@@ -377,6 +378,8 @@ namespace Dnn.PersonaBar.SiteSettings.Services
                         RegisterTabName = this.TabSanitizer(portal.RegisterTabId, pid)?.TabName,
                         UserTabId = this.TabSanitizer(portal.UserTabId, pid)?.TabID,
                         UserTabName = this.TabSanitizer(portal.UserTabId, pid)?.TabName,
+                        MyAccountTabId = accountPage?.TabID,
+                        MyAccountTabName = accountPage?.TabName,
                         SearchTabId = this.TabSanitizer(portal.SearchTabId, pid)?.TabID,
                         SearchTabName = this.TabSanitizer(portal.SearchTabId, pid)?.TabName,
                         Custom404TabId = this.TabSanitizer(portal.Custom404TabId, pid)?.TabID,
@@ -445,6 +448,11 @@ namespace Dnn.PersonaBar.SiteSettings.Services
                 portalInfo.TermsTabId = this.ValidateTabId(request.TermsTabId, pid);
                 portalInfo.PrivacyTabId = this.ValidateTabId(request.PrivacyTabId, pid);
                 PortalController.Instance.UpdatePortalInfo(portalInfo);
+                if (request.MyAccountTabId.HasValue)
+                {
+                    var accountPageId = this.GetAccountPage(request.MyAccountTabId.Value, pid)?.TabID ?? Null.NullInteger;
+                    PortalController.UpdatePortalSetting(this.portalController, pid, "MyAccountTabId", accountPageId.ToString(CultureInfo.InvariantCulture), true, cultureCode);
+                }
 
                 PortalController.UpdatePortalSetting(this.portalController, pid, "Redirect_AfterLogin", this.ValidateTabId(request.RedirectAfterLoginTabId, pid).ToString(CultureInfo.InvariantCulture), false, cultureCode);
                 PortalController.UpdatePortalSetting(this.portalController, pid, "Redirect_AfterLogout", this.ValidateTabId(request.RedirectAfterLogoutTabId, pid).ToString(CultureInfo.InvariantCulture), false, cultureCode);
@@ -3457,6 +3465,12 @@ namespace Dnn.PersonaBar.SiteSettings.Services
         private bool IsLocalized(PortalSettings portalSettings, string code)
         {
             return code != portalSettings.DefaultLanguage && this.GetLocalizedPages(portalSettings.PortalId, code, false).Count > 0;
+        }
+
+        private TabInfo GetAccountPage(int tabId, int portalId)
+        {
+            var tab = tabId > 0 ? this.TabSanitizer(tabId, portalId) : null;
+            return tab?.PortalID == portalId ? tab : null;
         }
 
         private TabInfo TabSanitizer(int tabId, int portalId)
