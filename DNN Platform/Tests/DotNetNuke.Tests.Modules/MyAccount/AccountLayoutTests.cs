@@ -8,8 +8,10 @@ namespace DotNetNuke.Tests.Modules.MyAccount
     using System.IO;
     using System.Linq;
     using System.Web.UI;
+    using System.Xml;
 
     using DotNetNuke.Modules.MyAccount;
+    using DotNetNuke.Tests.Utilities.Fakes;
     using NUnit.Framework;
 
     [TestFixture]
@@ -146,6 +148,44 @@ namespace DotNetNuke.Tests.Modules.MyAccount
         public void DuplicateSectionIsRejected()
         {
             Assert.Throws<FormatException>(() => new AccountLayout("<section>" + ProfileSlot + ProfileSlot + "</section>"));
+        }
+
+        [TestCase("<main>" + ProfileSlot + "</main>")]
+        [TestCase("<div id=\"custom\">" + ProfileSlot + "</div>")]
+        [TestCase("<div>Text" + ProfileSlot + "</div>")]
+        [TestCase("<div>" + ProfileSlot + "<slot name=\"other\" /></div>")]
+        public void SlotLayoutsRejectUnsupportedMarkup(string markup)
+        {
+            Assert.Throws<FormatException>(() => new AccountLayout(markup));
+        }
+
+        [Test]
+        public void SlotLayoutsRejectDocumentTypeDeclarations()
+        {
+            Assert.Throws<XmlException>(() => new AccountLayout("<!DOCTYPE slot>" + ProfileSlot));
+        }
+
+        [Test]
+        public void InvalidPortalOverrideFallsBackToBundledSections()
+        {
+            using var services = FakeServiceProvider.Setup();
+            var root = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+            var portal = Path.Combine(root, "Portals", "7");
+            try
+            {
+                var bundled = Directory.CreateDirectory(Path.Combine(root, "Templates"));
+                var custom = Directory.CreateDirectory(Path.Combine(portal, "MyAccount", "Templates"));
+                File.WriteAllText(Path.Combine(bundled.FullName, AccountLayout.DefaultName), ProfileSlot);
+                File.WriteAllText(Path.Combine(custom.FullName, AccountLayout.DefaultName), "<section />");
+
+                var sections = AccountLayout.NavigationSections(AccountLayout.DefaultName, root, portal, 7);
+
+                Assert.That(sections, Is.EqualTo(new[] { "profile" }));
+            }
+            finally
+            {
+                Directory.Delete(root, true);
+            }
         }
 
         [TestCase(32, true)]

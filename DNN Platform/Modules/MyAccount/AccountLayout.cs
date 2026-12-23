@@ -186,7 +186,6 @@ namespace DotNetNuke.Modules.MyAccount
                         continue;
                     }
 
-                    // Never promote a framework file or a draft or layout from the previous editor.
                     var name = Path.GetFileNameWithoutExtension(file.Name).Substring(1);
                     if (ReservedRazorNames.Contains(name, StringComparer.OrdinalIgnoreCase)
                         || name.StartsWith("Draft-", StringComparison.OrdinalIgnoreCase)
@@ -233,7 +232,7 @@ namespace DotNetNuke.Modules.MyAccount
                     return FromFile(path);
                 }
             }
-            catch (Exception ex) when (ex is IOException || ex is XmlException || ex is FormatException)
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is XmlException || ex is FormatException)
             {
                 DotNetNuke.Services.Exceptions.Exceptions.LogException(ex);
             }

@@ -33,8 +33,4 @@ Render each enabled section exactly once. Use `Model.Photo()`, `Model.Summary()`
 
 Replacing a file under the same name updates every placement using it without a settings save. Test a signed-in account and profile link, both display modes, and a single enabled section. Verify that a direct request to the file returns HTTP 404. To roll back, redeploy the last reviewed version or select **Standard**.
 
-When a selected file is missing, links try another eligible placement or the classic editor. A direct visit uses the bundled HTML layout. The same fallback layout applies when Razor rendering throws or the rendered sections differ from the enabled sections.
-
-## Earlier development builds
-
-The module ignores markup saved by the earlier editor. Review and deploy any layouts you want to keep as files. Remove old sample files from the Razor folder during deployment if you no longer want them to appear in the picker. Select **Standard** before retiring a selected file.
+Before removing a Razor layout, switch its modules to **Standard**. If the file is missing, links try another eligible module or the classic editor. A direct visit uses the bundled HTML layout. The same fallback applies when Razor rendering fails or the rendered sections differ from the enabled sections.
