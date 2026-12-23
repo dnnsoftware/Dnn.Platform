@@ -7040,11 +7040,11 @@ __metadata:
   linkType: hard
 
 "baseline-browser-mapping@npm:^2.11.26":
-  version: 2.11.41
-  resolution: "baseline-browser-mapping@npm:2.11.41"
+  version: 2.11.44
+  resolution: "baseline-browser-mapping@npm:2.11.44"
   bin:
     baseline-browser-mapping: dist/cli.cjs
-  checksum: 10/c15c0fb24285f5427c6c2fa3009ce31987efa97d03f6f90dc34cd4a56f5bc3798a22d7ec636ba118f0bb4e360b34cf917b9381b2fc393babfa1c5e504861f8c6
+  checksum: 10/8bce8656b4c25e32ee6deaa830a5ab12aa2b08815843ff410f6900e7848d4c9b05e3dfd7606917f39a9d8fc1342266270ac1a63a390dae62e1f767090b4a1ecd
   languageName: node
   linkType: hard
 
@@ -7420,9 +7420,9 @@ __metadata:
   linkType: hard
 
 "caniuse-lite@npm:^1.0.0, caniuse-lite@npm:^1.0.30001810, caniuse-lite@npm:^1.0.30001813":
-  version: 1.0.30001829
-  resolution: "caniuse-lite@npm:1.0.30001829"
-  checksum: 10/102183cc412ca790397dcd929f11c37b4b16d51dbaffee5e8d918dd72d6f3837146bbdb3835e249ff0f27c846cd986e37ad08d3fe8a61f3aa935bda165b9900d
+  version: 1.0.30001833
+  resolution: "caniuse-lite@npm:1.0.30001833"
+  checksum: 10/b53a628d8202ff1fabbf445661badf13af2adcd24f256a552966cebfe644705d7f5a041cd2191a20deb2ad15fe640bdf7ce492fea72a4e9297d77fd2bbe83560
   languageName: node
   linkType: hard
 

@@ -348,9 +348,9 @@ public class SvgFileChecker : IFileSecurityChecker
     {
         try
         {
-            return XDocument.Load(fileContent)
-                .Descendants()
-                .All(IsValidSvgElement);
+            var document = XDocument.Load(fileContent);
+            return !document.DescendantNodes().OfType<XProcessingInstruction>().Any()
+                && document.Descendants().All(IsValidSvgElement);
         }
         catch (Exception)
         {
