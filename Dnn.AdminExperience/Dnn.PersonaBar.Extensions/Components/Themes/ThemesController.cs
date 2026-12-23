@@ -8,6 +8,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Web;
 using System.Xml;
 
@@ -42,6 +43,10 @@ public class ThemesController : ServiceLocator<IThemesController, ThemesControll
     private static readonly ILogger Logger = DnnLoggingController.GetLogger<ThemesController>();
 
     private static readonly object ThreadLocker = new object();
+
+    private static readonly Regex SettingNameRegex = new Regex(@"^[A-Za-z_][A-Za-z0-9_]{0,99}$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
+    private static readonly string[] ReservedSettingNames = ["runat", "id",];
 
     private readonly IHostSettings hostSettings = Globals.GetCurrentServiceProvider().GetRequiredService<IHostSettings>();
     private readonly IApplicationStatusInfo appStatus = Globals.GetCurrentServiceProvider().GetRequiredService<IApplicationStatusInfo>();
@@ -283,12 +288,23 @@ public class ThemesController : ServiceLocator<IThemesController, ThemesControll
     /// <inheritdoc />
     public void UpdateTheme(PortalSettings portalSettings, UpdateThemeInfo updateTheme)
     {
-        var themePath = SkinController.FormatSkinSrc(updateTheme.Path + ".ascx", portalSettings);
-        themePath = Path.Combine(this.appStatus.ApplicationMapPath, themePath.TrimStart('/'));
+        if (updateTheme is null)
+        {
+            throw new ArgumentNullException(nameof(updateTheme));
+        }
 
-        var objStreamReader = File.OpenText(themePath);
-        var strSkin = objStreamReader.ReadToEnd();
-        objStreamReader.Close();
+        if (!IsValidThemeSettingName(updateTheme.Setting) || !IsValidThemeSettingValue(updateTheme.Value))
+        {
+            throw new ArgumentException("Invalid theme setting.", nameof(updateTheme));
+        }
+
+        var themePath = ResolveThemeFilePath(portalSettings, updateTheme.Path);
+        if (themePath is null || !File.Exists(themePath))
+        {
+            throw new ArgumentException("Invalid theme path.", nameof(updateTheme));
+        }
+
+        var strSkin = File.ReadAllText(themePath);
         var strTag = $"<dnn:{updateTheme.Token} runat=\"server\" id=\"dnn{updateTheme.Token}\"";
         var intOpenTag = strSkin.IndexOf(strTag, StringComparison.OrdinalIgnoreCase);
         if (intOpenTag == -1)
@@ -296,28 +312,35 @@ public class ThemesController : ServiceLocator<IThemesController, ThemesControll
             return;
         }
 
-        var intCloseTag = strSkin.IndexOf(" />", intOpenTag, StringComparison.Ordinal);
-        var strAttribute = updateTheme.Setting;
-        var intStartAttribute = strSkin.IndexOf(strAttribute, intOpenTag, StringComparison.OrdinalIgnoreCase);
-        var strValue = updateTheme.Value;
-        if (intStartAttribute != -1 && intStartAttribute < intCloseTag)
+        var intAttributesStart = intOpenTag + strTag.Length;
+        var intCloseTag = strSkin.IndexOf("/>", intAttributesStart, StringComparison.Ordinal);
+        if (intCloseTag == -1)
         {
-            // remove attribute
-            var intEndAttribute = strSkin.IndexOf("\" ", intStartAttribute, StringComparison.Ordinal);
-            strSkin = strSkin.Substring(0, intStartAttribute) + strSkin.Substring(intEndAttribute + 2);
+            return;
         }
 
+        // remove an existing attribute with the same name, only within this tag
+        var attributesSegment = strSkin.Substring(intAttributesStart, intCloseTag - intAttributesStart);
+        var attributePattern = new Regex(
+            $@"\s+{Regex.Escape(updateTheme.Setting)}\s*=\s*""[^""]*""",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant,
+            TimeSpan.FromSeconds(1));
+        attributesSegment = attributePattern.Replace(attributesSegment, string.Empty);
+
         // add attribute
-        strAttribute = HttpUtility.HtmlAttributeEncode(strAttribute);
-        strValue = HttpUtility.HtmlAttributeEncode(strValue);
-        strSkin = strSkin.Insert(intOpenTag + strTag.Length, $" {strAttribute}=\"{strValue}\"");
+        var strAttribute = HttpUtility.HtmlAttributeEncode(updateTheme.Setting);
+        var strValue = HttpUtility.HtmlAttributeEncode(updateTheme.Value ?? string.Empty);
+        strSkin = strSkin.Substring(0, intAttributesStart)
+                  + $" {strAttribute}=\"{strValue}\""
+                  + attributesSegment
+                  + strSkin.Substring(intCloseTag);
 
         File.SetAttributes(themePath, FileAttributes.Normal);
         var objStream = File.CreateText(themePath);
         objStream.WriteLine(strSkin);
         objStream.Close();
 
-        UpdateManifest(portalSettings, updateTheme);
+        UpdateManifest(themePath, updateTheme);
     }
 
     /// <inheritdoc />
@@ -372,6 +395,118 @@ public class ThemesController : ServiceLocator<IThemesController, ThemesControll
                 objSkinFiles.ProcessList(arrSkinFiles, SkinParser.Portable);
                 break;
         }
+    }
+
+    /// <summary>Determines whether <paramref name="setting"/> is an acceptable skin object attribute name.</summary>
+    /// <param name="setting">The attribute name.</param>
+    /// <returns><see langword="true"/> if the name is a plain identifier which is not reserved; otherwise <see langword="false"/>.</returns>
+    internal static bool IsValidThemeSettingName(string setting)
+    {
+        if (string.IsNullOrEmpty(setting) || !SettingNameRegex.IsMatch(setting))
+        {
+            return false;
+        }
+
+        return !ReservedSettingNames.Contains(setting, StringComparer.OrdinalIgnoreCase);
+    }
+
+    /// <summary>Determines whether <paramref name="value"/> is an acceptable skin object attribute value.</summary>
+    /// <param name="value">The attribute value.</param>
+    /// <returns><see langword="false"/> if the value contains a server-side code block delimiter (in raw or encoded form); otherwise <see langword="true"/>.</returns>
+    internal static bool IsValidThemeSettingValue(string value)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            return true;
+        }
+
+        // decode repeatedly so that nested HTML/URL encodings cannot hide a delimiter
+        var decoded = value;
+        for (var i = 0; i < 5; i++)
+        {
+            if (ContainsCodeDelimiter(decoded))
+            {
+                return false;
+            }
+
+            var next = HttpUtility.UrlDecode(HttpUtility.HtmlDecode(decoded));
+            if (next == decoded)
+            {
+                break;
+            }
+
+            decoded = next;
+        }
+
+        return !ContainsCodeDelimiter(decoded);
+    }
+
+    /// <summary>Resolves a theme file path (e.g. <c>[L]Skins/Xcillion/Home</c>) to a physical <c>.ascx</c> path, ensuring it stays inside the theme folders for its level.</summary>
+    /// <param name="portalSettings">The portal settings.</param>
+    /// <param name="themeFilePath">The theme file path, starting with <c>[G]</c>, <c>[S]</c> or <c>[L]</c>.</param>
+    /// <returns>The full physical path, or <see langword="null"/> if the path is invalid or escapes the allowed folders.</returns>
+    internal static string ResolveThemeFilePath(PortalSettings portalSettings, string themeFilePath)
+    {
+        if (string.IsNullOrWhiteSpace(themeFilePath) || themeFilePath.Length < 4)
+        {
+            return null;
+        }
+
+        string levelRoot;
+        switch (themeFilePath.Substring(0, 3).ToLowerInvariant())
+        {
+            case "[g]":
+                levelRoot = Globals.HostMapPath;
+                break;
+            case "[s]":
+                levelRoot = portalSettings.HomeSystemDirectoryMapPath;
+                break;
+            case "[l]":
+                levelRoot = portalSettings.HomeDirectoryMapPath;
+                break;
+            default:
+                return null;
+        }
+
+        // only the leading level token is replaced, any other tokens are left as-is
+        var relativePath = themeFilePath.Substring(3).Replace('/', Path.DirectorySeparatorChar).TrimStart(Path.DirectorySeparatorChar);
+        return GetContainedThemeFilePath(levelRoot, relativePath + ".ascx");
+    }
+
+    /// <summary>Combines <paramref name="levelRoot"/> and <paramref name="relativePath"/> and verifies the normalized result is inside the root's Skins or Containers folder.</summary>
+    /// <param name="levelRoot">The physical root folder for the theme level.</param>
+    /// <param name="relativePath">The path relative to <paramref name="levelRoot"/>.</param>
+    /// <returns>The normalized full path, or <see langword="null"/> if it is outside the allowed folders.</returns>
+    internal static string GetContainedThemeFilePath(string levelRoot, string relativePath)
+    {
+        if (string.IsNullOrEmpty(levelRoot) || string.IsNullOrEmpty(relativePath) || relativePath.IndexOfAny(Path.GetInvalidPathChars()) > -1 || Path.IsPathRooted(relativePath))
+        {
+            return null;
+        }
+
+        string fullPath;
+        try
+        {
+            fullPath = Path.GetFullPath(Path.Combine(levelRoot, relativePath));
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException or System.Security.SecurityException)
+        {
+            return null;
+        }
+
+        if (!fullPath.EndsWith(".ascx", StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        var normalizedRoot = Path.GetFullPath(levelRoot).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        var allowedFolders = new[]
+        {
+            Path.Combine(normalizedRoot, SkinController.RootSkin) + Path.DirectorySeparatorChar,
+            Path.Combine(normalizedRoot, SkinController.RootContainer) + Path.DirectorySeparatorChar,
+        };
+
+        return allowedFolders.Any(folder => fullPath.StartsWith(folder, StringComparison.OrdinalIgnoreCase)) ? fullPath : null;
     }
 
     /// <summary>Gets the <see cref="ThemeLevel"/> for the given <paramref name="themeFilePath"/>.</summary>
@@ -491,6 +626,11 @@ public class ThemesController : ServiceLocator<IThemesController, ThemesControll
         return () => new ThemesController();
     }
 
+    private static bool ContainsCodeDelimiter(string value)
+    {
+        return value.IndexOf("<%", StringComparison.Ordinal) > -1 || value.IndexOf("%>", StringComparison.Ordinal) > -1;
+    }
+
     private static bool NeedCreateThumbnail(string thumbnailPath, string imagePath)
     {
         return !File.Exists(thumbnailPath) || File.GetLastWriteTime(thumbnailPath) != File.GetLastWriteTime(imagePath);
@@ -516,15 +656,14 @@ public class ThemesController : ServiceLocator<IThemesController, ThemesControll
         return $"[{strSkinType}]{strUrl}";
     }
 
-    private static void UpdateManifest(PortalSettings portalSettings, UpdateThemeInfo updateTheme)
+    private static void UpdateManifest(string themePath, UpdateThemeInfo updateTheme)
     {
-        var themePath = SkinController.FormatSkinSrc(updateTheme.Path, portalSettings);
-        if (!File.Exists(themePath.Replace(".ascx", ".htm")))
+        if (!File.Exists(Path.ChangeExtension(themePath, ".htm")))
         {
             return;
         }
 
-        var strFile = themePath.Replace(".ascx", ".xml");
+        var strFile = Path.ChangeExtension(themePath, ".xml");
         if (!File.Exists(strFile))
         {
             strFile = strFile.Replace(Path.GetFileName(strFile), "skin.xml");
@@ -571,9 +710,9 @@ public class ThemesController : ServiceLocator<IThemesController, ThemesControll
 
         if (!blnUpdate)
         {
-            var strSetting = $"<Name>{updateTheme.Setting}</Name><Value>{strValue}</Value>";
             var xmlSetting = xmlDoc.CreateElement("Setting");
-            xmlSetting.InnerXml = strSetting;
+            xmlSetting.AppendChild(xmlDoc.CreateElement("Name")).InnerText = updateTheme.Setting;
+            xmlSetting.AppendChild(xmlDoc.CreateElement("Value")).InnerText = strValue;
             xmlToken.SelectSingleNode("Settings").AppendChild(xmlSetting.CreateNavigator());
         }
 
