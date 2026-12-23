@@ -25,7 +25,7 @@
         <div class="page-item">
             <span class="summary">
                 <span class="child-count" data-bind="html: childCount, style: {visibility: childCount > 0 ? 'visible' : 'hidden'}"></span>
-                <span class="subtitle field-name" data-bind="html: name, attr: {title: name}"></span>
+                <span class="subtitle field-name" data-bind="text: name, attr: {title: name}"></span>
                 <span class="status" data-bind="css: { 'visible': (status == 'Hidden' || status == 'Disabled') }, attr: { title: (status == 'Hidden' ? $root.resx.Hidden : status) }"><label>Status</label></span>
 
                 <span class="actions">
@@ -47,7 +47,7 @@
     <li data-bind="attr: {'data-page-id': id}">
         <div class="page-item drag-item">
             <span class="summary">
-                <span class="subtitle field-name" data-bind="html: name"></span>
+                <span class="subtitle field-name" data-bind="text: name"></span>
                 <span class="drag-area" data-bind="html: $root.resx.DragPageTooltip"></span>
             </span>
         </div>

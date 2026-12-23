@@ -10,6 +10,7 @@ namespace Dnn.PersonaBar.Extensions.Components.Editors
     using Dnn.PersonaBar.Extensions.Components.Dto;
     using Dnn.PersonaBar.Extensions.Components.Dto.Editors;
     using DotNetNuke.Entities.Controllers;
+    using DotNetNuke.Entities.Users;
     using DotNetNuke.Framework.JavaScriptLibraries;
     using DotNetNuke.Instrumentation;
     using DotNetNuke.Services.Installer.Packages;
@@ -60,11 +61,15 @@ namespace Dnn.PersonaBar.Extensions.Components.Editors
 
             try
             {
-                if (packageSettings.EditorActions.TryGetValue("customCdn", out var value)
-                    && !string.IsNullOrEmpty(value))
+                var isHostUser = UserController.Instance.GetCurrentUserInfo()?.IsSuperUser == true;
+                if (isHostUser)
                 {
-                    var library = JavaScriptLibraryController.Instance.GetLibrary(l => l.PackageID == packageSettings.PackageId);
-                    HostController.Instance.Update("CustomCDN_" + library.LibraryName, value);
+                    if (packageSettings.EditorActions.TryGetValue("customCdn", out var value)
+                        && !string.IsNullOrEmpty(value))
+                    {
+                        var library = JavaScriptLibraryController.Instance.GetLibrary(l => l.PackageID == packageSettings.PackageId);
+                        HostController.Instance.Update("CustomCDN_" + library.LibraryName, value);
+                    }
                 }
 
                 return true;

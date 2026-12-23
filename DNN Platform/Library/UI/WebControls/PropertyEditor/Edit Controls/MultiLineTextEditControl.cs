@@ -23,7 +23,7 @@ namespace DotNetNuke.UI.WebControls
             writer.AddAttribute(HtmlTextWriterAttribute.Id, this.ClientID);
             writer.AddAttribute("aria-label", "editor");
             writer.RenderBeginTag(HtmlTextWriterTag.Textarea);
-            writer.Write(propValue);
+            writer.WriteEncodedText(propValue);
             writer.RenderEndTag();
         }
     }
