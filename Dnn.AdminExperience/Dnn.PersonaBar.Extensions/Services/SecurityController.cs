@@ -210,10 +210,13 @@ namespace Dnn.PersonaBar.Security.Services
                 PortalController.UpdatePortalSetting(this.PortalId, "Security_CaptchaChangePassword", request.CaptchaChangePassword.ToString(), false);
                 PortalController.UpdatePortalSetting(this.PortalId, "HideLoginControl", request.HideLoginControl.ToString(), false);
 
-                var originalUserRequestIPHeader = this.hostSettingsService.GetString(UserRequestIPHeaderSettingName, string.Empty);
-                if (request.UserRequestIPHeader != originalUserRequestIPHeader)
+                if (this.UserInfo.IsSuperUser)
                 {
-                    this.hostSettingsService.Update(UserRequestIPHeaderSettingName, request.UserRequestIPHeader, true);
+                    var originalUserRequestIPHeader = this.hostSettingsService.GetString(UserRequestIPHeaderSettingName, string.Empty);
+                    if (request.UserRequestIPHeader != originalUserRequestIPHeader)
+                    {
+                        this.hostSettingsService.Update(UserRequestIPHeaderSettingName, request.UserRequestIPHeader, true);
+                    }
                 }
 
                 return this.Request.CreateResponse(HttpStatusCode.OK, new { Success = true, });
