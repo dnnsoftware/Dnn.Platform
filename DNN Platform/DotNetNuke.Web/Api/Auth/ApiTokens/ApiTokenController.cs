@@ -251,7 +251,8 @@ namespace DotNetNuke.Web.Api.Auth.ApiTokens
                 {
                     case ApiTokenScope.User:
                         var userInfo = UserController.GetUserById(this.hostSettings, PortalSettings.PortalId, apiToken.CreatedByUserId);
-                        if (userInfo == null)
+                        var isValidUser = userInfo is { IsDeleted: false, Membership: { Approved: true, LockedOut: false } };
+                        if (!isValidUser)
                         {
                             Logger.ApiTokenControllerInvalidUser();
                             return (null, null);

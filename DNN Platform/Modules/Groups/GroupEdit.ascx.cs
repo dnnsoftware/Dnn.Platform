@@ -68,6 +68,12 @@ public partial class GroupEdit : GroupsModuleBase
     /// <param name="e">The event args.</param>
     protected void Page_Load(object sender, EventArgs e)
     {
+        if (!this.Request.IsAuthenticated)
+        {
+            this.Response.Redirect(this.navigationManager.NavigateURL(this.TabId));
+            return;
+        }
+
         var roleInfo = this.roleController.GetRoleById(this.PortalId, this.GroupId);
         if (this.GroupId > 0 && roleInfo == null)
         {
@@ -76,13 +82,17 @@ public partial class GroupEdit : GroupsModuleBase
             return;
         }
 
-        if (!this.UserInfo.IsInRole(this.PortalSettings.AdministratorRoleName))
+        if (this.GroupId > 0 && roleInfo.SecurityMode != SecurityMode.SocialGroup)
         {
-            if (roleInfo.CreatedByUserID != this.UserInfo.UserID)
-            {
-                var viewGroupUrl = this.navigationManager.NavigateURL(this.TabId, string.Empty, $"groupid={this.GroupId}");
-                this.Response.Redirect(viewGroupUrl);
-            }
+            this.Response.Redirect(this.navigationManager.NavigateURL(this.TabId));
+            return;
+        }
+
+        if (this.GroupId > 0 && !this.CanEditGroup(roleInfo))
+        {
+            var viewGroupUrl = this.navigationManager.NavigateURL(this.TabId, string.Empty, $"groupid={this.GroupId}");
+            this.Response.Redirect(viewGroupUrl);
+            return;
         }
 
         JavaScript.RequestRegistration(this.appStatus, this.eventLogger, this.PortalSettings, CommonJs.DnnPlugins);
@@ -130,6 +140,13 @@ public partial class GroupEdit : GroupsModuleBase
             return;
         }
 
+        var roleInfo = this.roleController.GetRoleById(this.PortalId, this.GroupId);
+        if (!this.CanEditGroup(roleInfo))
+        {
+            this.Response.Redirect(this.navigationManager.NavigateURL(this.TabId));
+            return;
+        }
+
         var ps = Security.PortalSecurity.Instance;
 
 #pragma warning disable CS0618 // Type or member is obsolete
@@ -139,7 +156,6 @@ public partial class GroupEdit : GroupsModuleBase
         this.txtDescription.Text = ps.InputFilter(this.txtDescription.Text, Security.PortalSecurity.FilterFlag.NoMarkup);
 #pragma warning restore CS0618 // Type or member is obsolete
 
-        var roleInfo = this.roleController.GetRoleById(this.PortalId, this.GroupId);
         if (roleInfo != null)
         {
             // if this is visible assume that we're editing the groupname
@@ -185,5 +201,12 @@ public partial class GroupEdit : GroupsModuleBase
 
         var viewGroupUrl = this.navigationManager.NavigateURL(this.TabId, string.Empty, $"groupid={this.GroupId}");
         this.Response.Redirect(viewGroupUrl);
+    }
+
+    private bool CanEditGroup(RoleInfo roleInfo)
+    {
+        return this.Request.IsAuthenticated
+            && roleInfo?.SecurityMode == SecurityMode.SocialGroup
+            && (this.UserInfo.IsInRole(this.PortalSettings.AdministratorRoleName) || roleInfo.CreatedByUserID == this.UserInfo.UserID);
     }
 }
