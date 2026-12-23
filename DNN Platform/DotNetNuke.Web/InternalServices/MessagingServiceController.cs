@@ -20,7 +20,6 @@ using DotNetNuke.Common.Utilities;
 using DotNetNuke.Entities.Portals;
 using DotNetNuke.Entities.Users;
 using DotNetNuke.Instrumentation;
-using DotNetNuke.Security;
 using DotNetNuke.Security.Permissions;
 using DotNetNuke.Security.Roles;
 using DotNetNuke.Services.FileSystem;
@@ -111,10 +110,7 @@ public class MessagingServiceController : DnnApiController
                 users = userIdsList.Select(id => UserController.Instance.GetUser(portalId, id)).Where(user => user != null).ToList();
             }
 
-            var body = HttpUtility.UrlDecode(postData.Body);
-#pragma warning disable CS0618 // Type or member is obsolete
-            body = PortalSecurity.Instance.InputFilter(body, PortalSecurity.FilterFlag.NoMarkup);
-#pragma warning restore CS0618 // Type or member is obsolete
+            var body = WebUtility.HtmlEncode(HttpUtility.UrlDecode(postData.Body));
             var message = new Message { Subject = HttpUtility.UrlDecode(postData.Subject), Body = body, };
             MessagingController.Instance.SendMessage(message, roles, users, fileIdsList);
             return this.Request.CreateResponse(HttpStatusCode.OK, new { Result = "success", Value = message.MessageID });
