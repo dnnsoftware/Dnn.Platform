@@ -360,6 +360,27 @@ namespace DotNetNuke.Tests.Core.Providers.Folder
                     Constants.CONTENTTYPE_ValidContentType));
         }
 
+        [TestCase("<?xml-stylesheet type=\"text/xsl\" href=\"data:text/xml;base64,PHhzbDphY3RpdmU=\"?><svg xmlns=\"http://www.w3.org/2000/svg\"><title>poc</title></svg>")]
+        [TestCase("<svg xmlns=\"http://www.w3.org/2000/svg\"><title>poc</title><?xml-stylesheet type=\"text/xsl\" href=\"stylesheet.xsl\"?></svg>")]
+        public void AddFile_Throws_When_Svg_Contains_Processing_Instruction(string svgContent)
+        {
+            this.PrepareFileSecurityCheck();
+
+            using var fileContent = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(svgContent));
+            this.portalController.Setup(pc => pc.HasSpaceAvailable(Constants.CONTENT_ValidPortalId, fileContent.Length)).Returns(true);
+            this.mockFileManager.Setup(mfm => mfm.IsAllowedExtension(Constants.FOLDER_ValidSvgFileName)).Returns(true);
+            this.hostController.AddSetting("FileExtensions", string.Empty);
+
+            Assert.Throws<InvalidFileContentException>(() =>
+                this.fileManager.AddFile(
+                    this.folderInfo.Object,
+                    Constants.FOLDER_ValidSvgFileName,
+                    fileContent,
+                    false,
+                    false,
+                    Constants.CONTENTTYPE_ValidContentType));
+        }
+
         [TestCase("valid.svg")]
         [TestCase("DOMPurify/valid_data-URI.svg")]
         [TestCase("DOMPurify/valid_data-URI-href.svg")]
