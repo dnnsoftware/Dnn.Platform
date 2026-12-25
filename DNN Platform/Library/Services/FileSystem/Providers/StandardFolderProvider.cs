@@ -27,7 +27,7 @@ namespace DotNetNuke.Services.FileSystem
     {
         private static readonly ILogger Logger = DnnLoggingController.GetLogger<StandardFolderProvider>();
 
-        private static readonly char[] InvalidFileUrlChars = new char[] { '%', ';', '?', ':', '@', '&', '=', '+', '$', ',' };
+        private static readonly char[] InvalidFileUrlChars = new char[] { '%', ';', '?', ':', '@', '&', '=', '+', '$', ',', '#' };
 
         /// <summary>Gets a value indicating whether the provider requires network connectivity to do its tasks.</summary>
         public override bool RequiresNetworkConnectivity
