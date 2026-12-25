@@ -228,8 +228,9 @@ namespace DotNetNuke.Services.Mail
             subject = Localize.GetSystemMessage(locale, settings, subject, user, Localize.GlobalResourceFile, custom, string.Empty, settings.AdministratorId);
             body = Localize.GetSystemMessage(locale, settings, body, user, Localize.GlobalResourceFile, custom, string.Empty, settings.AdministratorId);
 
-            var fromUser = UserController.GetUserByEmail(settings.PortalId, settings.Email) != null
-                ? $"{UserController.GetUserByEmail(settings.PortalId, settings.Email).DisplayName} < {settings.Email} >"
+            var fromName = GetFromName(settings, settings.Email);
+            var fromUser = fromName != null
+                ? $"{fromName} < {settings.Email} >"
                 : settings.Email;
             SendEmail(fromUser, UserController.GetUserById(settings.PortalId, toUser).Email, subject, body);
 
@@ -667,9 +668,9 @@ namespace DotNetNuke.Services.Mail
                 Attachments = ConvertAttachments(attachments),
             };
 
-            if (PortalSettings.Current != null && UserController.GetUserByEmail(PortalSettings.Current.PortalId, mailFrom) != null)
+            if (PortalSettings.Current != null)
             {
-                mailInfo.FromName = UserController.GetUserByEmail(PortalSettings.Current.PortalId, mailFrom).DisplayName;
+                mailInfo.FromName = GetFromName(PortalSettings.Current, mailFrom);
             }
 
             return MailProvider.Instance().SendMail(mailInfo, smtpInfo);
@@ -726,12 +727,26 @@ namespace DotNetNuke.Services.Mail
                 Attachments = attachments,
             };
 
-            if (PortalSettings.Current != null && UserController.GetUserByEmail(PortalSettings.Current.PortalId, mailFrom) != null)
+            if (PortalSettings.Current != null)
             {
-                mailInfo.FromName = UserController.GetUserByEmail(PortalSettings.Current.PortalId, mailFrom).DisplayName;
+                mailInfo.FromName = GetFromName(PortalSettings.Current, mailFrom);
             }
 
             return MailProvider.Instance().SendMail(mailInfo, smtpInfo);
+        }
+
+        /// <summary>Gets the name to show for the sender of an email.</summary>
+        /// <param name="settings">The settings of the portal which sends the email.</param>
+        /// <param name="mailFrom">The email address of the sender.</param>
+        /// <returns>The display name of the user with that address, or <see langword="null"/> if there is no such user.</returns>
+        internal static string GetFromName(PortalSettings settings, string mailFrom)
+        {
+            // the address of the portal is the address of its administrator, but other users can have the same address
+            var user = string.Equals(mailFrom, settings.Email, StringComparison.OrdinalIgnoreCase)
+                ? UserController.GetUserById(settings.PortalId, settings.AdministratorId)
+                : UserController.GetUserByEmail(settings.PortalId, mailFrom);
+
+            return user?.DisplayName;
         }
 
         private static List<MailAttachment> ConvertAttachments(List<Attachment> attachments)
