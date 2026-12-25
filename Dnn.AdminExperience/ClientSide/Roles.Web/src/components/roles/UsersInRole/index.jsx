@@ -55,9 +55,6 @@ class UsersInRole extends Component {
         let keyword = state.userSelectState.userId > 0 ? "" : state.userSelectState.keyword;
         props.dispatch(RoleUsersActions.getSuggestUsers({ keyword: keyword, roleId: -1, count: 10 }));
     }
-    debounceGetSuggestUsers() {
-        this.getSuggestUsers();
-    }
 
     onUserSelectorChanged(item) {
         if (this.state.loading) {
@@ -66,8 +63,9 @@ class UsersInRole extends Component {
         if (item.userId || item.displayName || typeof item === "object") {
             return;
         }
-        this.setState({ userSelectState: { userId: -1, keyword: item } });
-        this.debounceGetSuggestUsers();
+        this.setState({ userSelectState: { userId: -1, keyword: item } }, () => {
+            this.getSuggestUsers();
+        });
     }
 
     onUserSelectorSelected(item) {

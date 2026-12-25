@@ -45,16 +45,14 @@ class UserRoles extends Component {
         let keyword = state.roleSelectState.roleId >= 0 ? "" : state.roleSelectState.keyword;
         props.dispatch(CommonUsersActions.getSuggestRoles({ keyword: keyword, count: 10 }));
     }
-    debounceGetSuggestRoles() {
-        this.getSuggestRoles();
-    }
 
     onRoleSelectorChanged(item) {
         if (item.roleId || item.roleName) {
             return;
         }
-        this.setState({ roleSelectState: { roleId: -1, keyword: item } });
-        this.debounceGetSuggestRoles();
+        this.setState({ roleSelectState: { roleId: -1, keyword: item } }, () => {
+            this.getSuggestRoles();
+        });
     }
 
     onRoleSelectorSelected(item) {
