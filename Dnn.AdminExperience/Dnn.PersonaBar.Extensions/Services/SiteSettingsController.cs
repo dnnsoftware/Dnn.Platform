@@ -40,6 +40,7 @@ namespace Dnn.PersonaBar.SiteSettings.Services
     using DotNetNuke.Entities.Urls;
     using DotNetNuke.Entities.Users;
     using DotNetNuke.Instrumentation;
+    using DotNetNuke.Security.Mfa;
     using DotNetNuke.Security.Roles;
     using DotNetNuke.Services.Exceptions;
     using DotNetNuke.Services.FileSystem;
@@ -568,6 +569,7 @@ namespace Dnn.PersonaBar.SiteSettings.Services
                         urlSettings.VanityUrlPrefix,
                         ProfileDefaultVisibility = userSettings["Profile_DefaultVisibility"] == null ? (int)UserVisibilityMode.AdminOnly : Convert.ToInt32(userSettings["Profile_DefaultVisibility"], CultureInfo.InvariantCulture),
                         ProfileDisplayVisibility = PortalController.GetPortalSettingAsBoolean(this.portalController, "Profile_DisplayVisibility", pid, true),
+                        MfaLogin = MfaController.IsEnabled(this.portalController, pid),
                     },
                     UserVisibilityOptions = Enum.GetValues(typeof(UserVisibilityMode)).Cast<UserVisibilityMode>().Select(
                         v => new
@@ -609,6 +611,10 @@ namespace Dnn.PersonaBar.SiteSettings.Services
                 PortalController.UpdatePortalSetting(this.portalController, pid, FriendlyUrlSettings.VanityUrlPrefixSetting, request.VanityUrlPrefix, false);
                 PortalController.UpdatePortalSetting(this.portalController, pid, "Profile_DefaultVisibility", request.ProfileDefaultVisibility.ToString(CultureInfo.InvariantCulture), false);
                 PortalController.UpdatePortalSetting(this.portalController, pid, "Profile_DisplayVisibility", request.ProfileDisplayVisibility.ToString(), true);
+                if (request.MfaLogin.HasValue)
+                {
+                    PortalController.UpdatePortalSetting(this.portalController, pid, MfaController.EnabledSetting, request.MfaLogin.Value.ToString(), true);
+                }
 
                 DataCache.ClearPortalCache(pid, false);
 

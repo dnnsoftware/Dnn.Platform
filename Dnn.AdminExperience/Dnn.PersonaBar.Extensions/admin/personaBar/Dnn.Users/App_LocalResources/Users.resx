@@ -1334,4 +1334,18 @@
   <data name="CouldNotRemoveAll.Text" xml:space="preserve">
     <value>Could not remove all users</value>
   </data>
+  <data name="Prompt_ResetMfa_Description.Text" xml:space="preserve">
+    <value>Resets the two-step verification (MFA) of a user who lost the authenticator app and the recovery code. The user sets it up again at the next login.</value>
+  </data>
+  <data name="Prompt_ResetMfa_FlagId.Text" xml:space="preserve">
+    <value>User ID of the user to reset the two-step verification of.</value>
+  </data>
+  <data name="Prompt_ResetMfa_ResultHtml.Text" xml:space="preserve">
+    <value>&lt;code class="block"&gt;
+    reset-mfa &lt;em&gt;userId&lt;/em&gt;
+  &lt;/code&gt;</value>
+  </data>
+  <data name="Prompt_MfaReset.Text" xml:space="preserve">
+    <value>Two-step verification has been reset.</value>
+  </data>
 </root>

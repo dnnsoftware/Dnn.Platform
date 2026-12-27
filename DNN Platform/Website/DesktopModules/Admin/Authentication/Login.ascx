@@ -83,4 +83,31 @@
     <asp:panel id="pnlDataConsent" runat="server" visible="false">
         <dnn:DataConsent id="ctlDataConsent" runat="server" />
     </asp:panel>
+    <asp:panel id="pnlMfa" runat="server" visible="false" cssclass="dnnMfa" defaultbutton="cmdMfaVerify">
+        <h2><asp:label id="lblMfaTitle" runat="server" resourcekey="MfaTitle" /></h2>
+        <asp:placeholder id="phMfaSetup" runat="server">
+            <div class="dnnFormMessage dnnFormInfo"><asp:label id="lblMfaSetupHelp" runat="server" resourcekey="MfaSetupHelp" /></div>
+            <asp:panel id="pnlMfaQrCode" runat="server" cssclass="dnnMfaQrCode" />
+            <div class="dnnFormItem">
+                <dnn:label id="plMfaKey" controlname="lblMfaKey" runat="server" resourcekey="MfaKey" />
+                <asp:label id="lblMfaKey" runat="server" cssclass="dnnMfaCode" enableviewstate="false" />
+            </div>
+        </asp:placeholder>
+        <asp:placeholder id="phMfaCode" runat="server">
+            <div class="dnnFormItem">
+                <dnn:label id="plMfaCode" controlname="txtMfaCode" runat="server" resourcekey="MfaCode" />
+                <asp:textbox id="txtMfaCode" runat="server" maxlength="30" autocomplete="one-time-code" />
+            </div>
+            <ul class="dnnActions dnnClear">
+                <li><asp:LinkButton id="cmdMfaVerify" runat="server" resourcekey="cmdMfaVerify" cssclass="dnnPrimaryAction" causesvalidation="false" /></li>
+            </ul>
+        </asp:placeholder>
+        <asp:placeholder id="phMfaRecovery" runat="server">
+            <div class="dnnFormMessage dnnFormWarning"><asp:label id="lblMfaRecoveryHelp" runat="server" resourcekey="MfaRecoveryHelp" /></div>
+            <p class="dnnMfaCode"><asp:label id="lblMfaRecoveryCode" runat="server" /></p>
+            <ul class="dnnActions dnnClear">
+                <li><asp:LinkButton id="cmdMfaContinue" runat="server" resourcekey="cmdMfaContinue" cssclass="dnnPrimaryAction" causesvalidation="false" /></li>
+            </ul>
+        </asp:placeholder>
+    </asp:panel>
 </div>

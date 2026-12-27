@@ -7,3 +7,17 @@
 /*****       for {databaseOwner} and {objectQualifier}  *****/
 /*****                                                  *****/
 /************************************************************/
+
+-- Users that log in with an authenticator app (multi-factor authentication)
+IF OBJECT_ID(N'{databaseOwner}[{objectQualifier}UserMfa]', N'U') IS NULL
+CREATE TABLE {databaseOwner}[{objectQualifier}UserMfa](
+    [UserID] INT NOT NULL,
+    [Secret] NVARCHAR(500) NOT NULL,
+    [RecoveryCodeHash] NVARCHAR(50) NOT NULL,
+    [LastUsedStep] BIGINT NOT NULL,
+    [FailedCount] INT NOT NULL CONSTRAINT [DF_{objectQualifier}UserMfa_FailedCount] DEFAULT (0),
+    [LockedUntil] DATETIME NULL,
+    [CreatedOnDate] DATETIME NOT NULL CONSTRAINT [DF_{objectQualifier}UserMfa_CreatedOnDate] DEFAULT (GETDATE()),
+    CONSTRAINT [PK_{objectQualifier}UserMfa] PRIMARY KEY CLUSTERED ([UserID]),
+    CONSTRAINT [FK_{objectQualifier}UserMfa_{objectQualifier}Users] FOREIGN KEY ([UserID]) REFERENCES {databaseOwner}[{objectQualifier}Users] ([UserID]) ON DELETE CASCADE)
+GO

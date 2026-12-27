@@ -26,6 +26,7 @@ namespace Dnn.AuthServices.Jwt.Components.Common.Controllers
     using DotNetNuke.Framework;
     using DotNetNuke.Instrumentation;
     using DotNetNuke.Security.Membership;
+    using DotNetNuke.Security.Mfa;
     using DotNetNuke.Services.Log.EventLog;
     using DotNetNuke.Web.Api;
     using Microsoft.Extensions.Logging;
@@ -200,6 +201,13 @@ namespace Dnn.AuthServices.Jwt.Components.Common.Controllers
             {
                 Logger.LogTrace("login status {status}", status);
                 return EmptyWithError("bad-credentials");
+            }
+
+            if (MfaController.IsEnabled(PortalController.Instance, portalSettings.PortalId))
+            {
+                // A token for just a password would bypass the multi-factor authentication of the login page.
+                Logger.LogTrace("site requires multi-factor authentication");
+                return EmptyWithError("mfa-required");
             }
 
             // save hash values in DB so no one with access can create JWT header from existing data

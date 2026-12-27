@@ -124,6 +124,21 @@ class ProfileSettingsPanelBody extends Component {
                         />
                     </div>
                 </InputGroup>
+                <InputGroup>
+                    <div className="profileSettings-row_switch">
+                        <Label
+                            labelType="inline"
+                            tooltipMessage={resx.get("MfaLogin.Help")}
+                            label={resx.get("MfaLogin")}
+                        />
+                        <Switch
+                            onText={resx.get("SwitchOn")}
+                            offText={resx.get("SwitchOff")}
+                            value={state.profileSettings.MfaLogin}
+                            onChange={this.onSettingChange.bind(this, "MfaLogin")}
+                        />
+                    </div>
+                </InputGroup>
             </div>;
             const columnTwo = <div key="column-two" className="right-column">
                 <InputGroup>
