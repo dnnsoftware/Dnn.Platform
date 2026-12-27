@@ -30,6 +30,9 @@
 .console-large-detail h3 { margin: 2px 2px 2px 44px; padding: 0px; font-size:1em; }
 .console-large-detail div div { margin: 2px 2px 2px 44px; padding:0px; clear:none; }
 
+/* keep long descriptions inside the fixed size items of the simple views */
+.console-none .console-description, .console-small .console-description, .console-large .console-description { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
 .console-mouseon { background-color:#ebedf0; } /*#f1f6f9*/
 
 /*------------------------------------------------*/

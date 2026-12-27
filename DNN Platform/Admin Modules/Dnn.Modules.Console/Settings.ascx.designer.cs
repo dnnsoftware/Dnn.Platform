@@ -149,6 +149,20 @@ namespace Dnn.Modules.Console {
         /// </remarks>
         protected global::System.Web.UI.WebControls.CheckBox AllowViewChange;
         
+        /// <summary>lblDisplayText control.</summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.UserControl lblDisplayText;
+        
+        /// <summary>DisplayText control.</summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::DotNetNuke.Web.UI.WebControls.Internal.DnnComboBox DisplayText;
+        
         /// <summary>lblShowTooltip control.</summary>
         /// <remarks>
         /// Auto-generated field.

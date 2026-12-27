@@ -70,6 +70,8 @@ namespace Dnn.Modules.Console
                         this.AllowViewChange.Checked = Convert.ToBoolean(this.Settings["AllowViewChange"]);
                     }
 
+                    this.SelectDropDownListItem(ref this.DisplayText, "DisplayText");
+
                     if (this.Settings.ContainsKey("ShowTooltip"))
                     {
                         this.ShowTooltip.Checked = Convert.ToBoolean(this.Settings["ShowTooltip"]);
@@ -134,6 +136,7 @@ namespace Dnn.Modules.Console
                 ModuleController.Instance.UpdateModuleSetting(this.ModuleId, "AllowSizeChange", this.AllowResize.Checked.ToString(CultureInfo.InvariantCulture));
                 ModuleController.Instance.UpdateModuleSetting(this.ModuleId, "DefaultView", this.DefaultView.SelectedValue);
                 ModuleController.Instance.UpdateModuleSetting(this.ModuleId, "AllowViewChange", this.AllowViewChange.Checked.ToString(CultureInfo.InvariantCulture));
+                ModuleController.Instance.UpdateModuleSetting(this.ModuleId, "DisplayText", this.DisplayText.SelectedValue);
                 ModuleController.Instance.UpdateModuleSetting(this.ModuleId, "ShowTooltip", this.ShowTooltip.Checked.ToString(CultureInfo.InvariantCulture));
                 ModuleController.Instance.UpdateModuleSetting(this.ModuleId, "OrderTabsByHierarchy", this.OrderTabsByHierarchy.Checked.ToString(CultureInfo.InvariantCulture));
                 ModuleController.Instance.UpdateModuleSetting(this.ModuleId, "IncludeHiddenPages", this.IncludeHiddenPages.Checked.ToString(CultureInfo.InvariantCulture));

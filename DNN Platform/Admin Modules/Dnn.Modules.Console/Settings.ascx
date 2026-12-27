@@ -60,6 +60,16 @@
 		<asp:Checkbox ID="AllowViewChange" runat="server" Checked="true" />
 	</div>
 	<div class="dnnFormItem">
+		<dnn:label id="lblDisplayText" runat="server" ControlName="DisplayText" ResourceKey="DisplayText" Suffix=":" />
+        <dnn:DnnComboBox ID="DisplayText" runat="server">
+            <Items>
+                <asp:ListItem Value="Both" Text="Name and Description" ResourceKey="DisplayTextBoth" />
+                <asp:ListItem Value="Name" Text="Name" ResourceKey="DisplayTextName" />
+                <asp:ListItem Value="Description" Text="Description" ResourceKey="DisplayTextDescription" />
+            </Items>
+        </dnn:DnnComboBox>
+	</div>
+	<div class="dnnFormItem">
 		<dnn:label id="lblShowTooltip" runat="server" ControlName="ShowTooltip" ResourceKey="ShowTooltip" Suffix=":" />
 		<asp:Checkbox ID="ShowTooltip" runat="server" Checked="true" />
 	</div>
