@@ -344,30 +344,40 @@ namespace Dnn.AuthServices.Jwt.Components.Common.Controllers
         private static LoginResultData CheckMfa(UserInfo user, IPortalSettings portalSettings, LoginData loginData)
         {
             var mfaController = Globals.GetCurrentServiceProvider().GetRequiredService<IMfaController>();
-            if (mfaController.GetProvider(portalSettings.PortalId) == null)
+            var provider = mfaController.GetProvider(portalSettings.PortalId);
+            if (provider == null)
             {
                 return null;
             }
 
             if (!mfaController.IsEnrolled(user.UserID, portalSettings.PortalId))
             {
-                // The setup, with its QR code and recovery code, is done at the login page.
-                return EmptyWithError("mfa-setup-required");
+                return MfaSetupRequired(portalSettings);
             }
 
             if (string.IsNullOrEmpty(loginData.MfaCode))
             {
                 var challenge = mfaController.Start(user, portalSettings);
-                return new LoginResultData { Error = challenge.SendFailed ? "mfa-send-failed" : "mfa-required", MfaToken = challenge.Token, };
+                return challenge.SendFailed
+                    ? EmptyWithError("mfa-send-failed")
+                    : new LoginResultData { Error = "mfa-required", MfaToken = challenge.Token, MfaInstructions = provider.GetInstructions(false), };
             }
 
             return mfaController.Verify(user, portalSettings.PortalId, loginData.MfaToken, loginData.MfaCode).Status switch
             {
                 MfaVerifyStatus.Verified => null,
-                MfaVerifyStatus.Recovered => EmptyWithError("mfa-setup-required"),
+                MfaVerifyStatus.Recovered => MfaSetupRequired(portalSettings),
                 MfaVerifyStatus.LockedOut => EmptyWithError("mfa-locked-out"),
                 _ => EmptyWithError("bad-mfa-code"),
             };
+        }
+
+        /// <summary>Sends the user to the login page, which shows the setup and the instructions of the provider.</summary>
+        /// <param name="portalSettings">The site.</param>
+        /// <returns>The error with the URL of the login page.</returns>
+        private static LoginResultData MfaSetupRequired(IPortalSettings portalSettings)
+        {
+            return new LoginResultData { Error = "mfa-setup-required", MfaSetupUrl = Globals.LoginURL(string.Empty, false, portalSettings), };
         }
 
         private static string CreateJwtToken(byte[] symmetricKey, string issuer, PersistedToken persistedToken, IEnumerable<string> roles)

@@ -30,6 +30,14 @@ namespace Dnn.AuthServices.Jwt.Components.Entity
         [JsonProperty("mfaToken", NullValueHandling = NullValueHandling.Ignore)]
         public string MfaToken { get; set; }
 
+        /// <summary>Gets or sets the instructions (HTML) of the multi-factor authentication provider to show to the user who has to enter a code.</summary>
+        [JsonProperty("mfaInstructions", NullValueHandling = NullValueHandling.Ignore)]
+        public string MfaInstructions { get; set; }
+
+        /// <summary>Gets or sets the URL of the page where the user can set up multi-factor authentication.</summary>
+        [JsonProperty("mfaSetupUrl", NullValueHandling = NullValueHandling.Ignore)]
+        public string MfaSetupUrl { get; set; }
+
         /// <summary>Gets or sets any error message.</summary>
         [JsonIgnore]
         public string Error { get; set; }

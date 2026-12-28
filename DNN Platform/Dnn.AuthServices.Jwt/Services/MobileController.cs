@@ -33,7 +33,9 @@ namespace Dnn.AuthServices.Jwt.Services
         /// a JSON Web Token (JWT) that allows them to authenticate the users to other
         /// secure API endpoints afterward.
         /// If the site requires multi-factor authentication, the first response is 401 with <c>mfa-required</c> in the
-        /// <c>WWW-Authenticate</c> header, and a <c>mfaToken</c> in the body if a code was sent. Repeat the call with the code.
+        /// <c>WWW-Authenticate</c> header. The body has the <c>mfaInstructions</c> to show to the user, and a <c>mfaToken</c>
+        /// if a code was sent. Repeat the call with the code and the token.
+        /// If the error is <c>mfa-setup-required</c>, open the <c>mfaSetupUrl</c> of the body in a browser, where the user can set it up.
         /// </summary>
         /// <remarks>AllowAnonymous attribute must stay in this call even though the
         /// DnnAuthorize attribute is present at a class level.</remarks>
@@ -100,12 +102,12 @@ namespace Dnn.AuthServices.Jwt.Services
             {
                 // HACK: this will return the scheme with the error message as a challenge; non-standard method
                 var challenge = new AuthenticationHeaderValue(JwtController.AuthScheme, result.Error);
-                if (result.MfaToken == null)
+                if (result.MfaToken == null && result.MfaInstructions == null && result.MfaSetupUrl == null)
                 {
                     return this.Unauthorized(challenge);
                 }
 
-                var response = this.Request.CreateResponse(HttpStatusCode.Unauthorized, new { mfaToken = result.MfaToken, });
+                var response = this.Request.CreateResponse(HttpStatusCode.Unauthorized, new { mfaToken = result.MfaToken, mfaInstructions = result.MfaInstructions, mfaSetupUrl = result.MfaSetupUrl, });
                 response.Headers.WwwAuthenticate.Add(challenge);
                 return this.ResponseMessage(response);
             }
