@@ -240,9 +240,6 @@
   <data name="MfaTitle.Text" xml:space="preserve">
     <value>Two-step verification</value>
   </data>
-  <data name="MfaSetupHelp.Text" xml:space="preserve">
-    <value>This site requires a code from an authenticator app at login. Set it up once:&lt;br /&gt;1. Install an authenticator app on your phone, such as Google Authenticator or Microsoft Authenticator.&lt;br /&gt;2. In the app, choose to add an account and scan the QR code below.&lt;br /&gt;3. Enter the 6-digit code that the app shows.</value>
-  </data>
   <data name="MfaQrCode.Text" xml:space="preserve">
     <value>QR code to scan with your authenticator app</value>
   </data>
@@ -255,20 +252,11 @@
   <data name="MfaCode.Text" xml:space="preserve">
     <value>Code</value>
   </data>
-  <data name="MfaCode.Help" xml:space="preserve">
-    <value>Enter the 6-digit code that your authenticator app shows for this site. The code changes every 30 seconds. If it is not accepted, check that the time on your phone is set automatically.&lt;br /&gt;&lt;br /&gt;If you no longer have your phone, enter the recovery code you saved when you set up the app. You can then scan a new QR code. If you don't have the recovery code either, ask the site administrator to reset your two-step verification.</value>
-  </data>
   <data name="cmdMfaVerify.Text" xml:space="preserve">
     <value>Verify</value>
   </data>
-  <data name="MfaRecoveryHelp.Text" xml:space="preserve">
-    <value>Your authenticator app is set up. Save this recovery code in a safe place, it is shown only once. You need it to log in if you lose your phone.</value>
-  </data>
   <data name="cmdMfaContinue.Text" xml:space="preserve">
     <value>I saved the code, continue</value>
-  </data>
-  <data name="MfaInvalid.Text" xml:space="preserve">
-    <value>The code is not correct or has expired. Enter the code that the app shows now.</value>
   </data>
   <data name="MfaLockedOut.Text" xml:space="preserve">
     <value>Too many wrong codes. Try again in {0} minutes.</value>
@@ -276,7 +264,19 @@
   <data name="MfaExpired.Text" xml:space="preserve">
     <value>The verification took too long. Please log in again.</value>
   </data>
+  <data name="MfaCode.Help" xml:space="preserve">
+    <value>Enter the code for this login.&lt;br /&gt;&lt;br /&gt;If you can't get a code anymore, enter the recovery code you saved during the setup. You can then set up two-step verification again. If you don't have the recovery code either, ask the site administrator to reset your two-step verification.</value>
+  </data>
+  <data name="MfaRecoveryHelp.Text" xml:space="preserve">
+    <value>Two-step verification is set up. Save this recovery code in a safe place, it is shown only once. You need it to log in if you can't get a code anymore, for example because you lost your phone.</value>
+  </data>
+  <data name="MfaInvalid.Text" xml:space="preserve">
+    <value>The code is not correct or has expired. Enter the newest code.</value>
+  </data>
   <data name="MfaRecovered.Text" xml:space="preserve">
-    <value>The recovery code was accepted and can't be used again. Set up the authenticator app on your new phone to finish logging in.</value>
+    <value>The recovery code was accepted and can't be used again. Set up two-step verification again to finish logging in.</value>
+  </data>
+  <data name="MfaSendFailed.Text" xml:space="preserve">
+    <value>The code could not be sent. Please try again later or contact the site administrator.</value>
   </data>
 </root>

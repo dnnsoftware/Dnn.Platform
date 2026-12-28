@@ -1599,10 +1599,28 @@
   <data name="plDefaultTabWorkflowId.Help" xml:space="preserve">
     <value>Select the default content workflow to be applied.</value>
   </data>
-  <data name="MfaLogin.Text" xml:space="preserve">
-    <value>Require Two-Step Verification (MFA) at Login</value>
+  <data name="MfaProvider.Text" xml:space="preserve">
+    <value>Two-Step Verification (MFA) at Login</value>
   </data>
-  <data name="MfaLogin.Help" xml:space="preserve">
-    <value>All users of the site, including administrators, must enter a code from an authenticator app after their password.&lt;br /&gt;&lt;br /&gt;&lt;b&gt;Administrators&lt;/b&gt;&lt;br /&gt;1. Turn this on and click Save. Users who are logged in stay logged in.&lt;br /&gt;2. Tell your users to install Google Authenticator, Microsoft Authenticator or a similar app.&lt;br /&gt;3. If a user loses both the phone and the recovery code, a host user (superuser) can run &lt;b&gt;reset-mfa &amp;lt;user ID&amp;gt;&lt;/b&gt; in the Prompt.&lt;br /&gt;&lt;br /&gt;&lt;b&gt;Users&lt;/b&gt;&lt;br /&gt;1. Log in with your password as usual. The first time, the site shows a QR code.&lt;br /&gt;2. Scan the QR code with the app and enter the 6-digit code.&lt;br /&gt;3. Save the recovery code. From then on, you only enter the 6-digit code.&lt;br /&gt;&lt;br /&gt;While this is on, JWT tokens can't be obtained with just a password.</value>
+  <data name="MfaProvider.Help" xml:space="preserve">
+    <value>All users of the site, including administrators, must enter a code after their password. Users who are logged in stay logged in.&lt;br /&gt;&lt;br /&gt;&lt;b&gt;Authenticator app&lt;/b&gt;&lt;br /&gt;1. Tell your users to install Google Authenticator, Microsoft Authenticator or a similar app.&lt;br /&gt;2. At the next login, the site shows a QR code. The user scans it with the app and enters the 6-digit code.&lt;br /&gt;3. The user saves the recovery code. From then on, only the 6-digit code is needed.&lt;br /&gt;&lt;br /&gt;&lt;b&gt;Email&lt;/b&gt;&lt;br /&gt;The site sends a code to the email address of the user. Test the SMTP settings first: nobody can log in if the site can't send email.&lt;br /&gt;&lt;br /&gt;If a user can't get a code anymore and has no recovery code, a host user (superuser) can run &lt;b&gt;reset-mfa &amp;lt;user ID&amp;gt;&lt;/b&gt; in the Prompt.</value>
+  </data>
+  <data name="MfaOff.Text" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="MfaMaxFailures.Text" xml:space="preserve">
+    <value>Wrong Codes Before Lockout</value>
+  </data>
+  <data name="MfaMaxFailures.Help" xml:space="preserve">
+    <value>The number of wrong codes after which a user can't enter a code for some time.</value>
+  </data>
+  <data name="MfaLockoutMinutes.Text" xml:space="preserve">
+    <value>Lockout Duration (Minutes)</value>
+  </data>
+  <data name="MfaLockoutMinutes.Help" xml:space="preserve">
+    <value>The number of minutes a user can't enter a code after too many wrong codes.</value>
+  </data>
+  <data name="MfaNumber.ErrorMessage" xml:space="preserve">
+    <value>Enter a whole number from 1 to 1440.</value>
   </data>
 </root>

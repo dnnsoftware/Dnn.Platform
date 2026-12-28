@@ -109,6 +109,7 @@ namespace Dnn.PersonaBar.SiteSettings.Services
         private readonly IPortalAliasService portalAliasService = portalAliasService ?? Globals.GetCurrentServiceProvider().GetRequiredService<IPortalAliasService>();
         private readonly RoleProvider roleProvider = roleProvider ?? Globals.GetCurrentServiceProvider().GetRequiredService<RoleProvider>();
         private readonly ITabController tabController = tabController ?? Globals.GetCurrentServiceProvider().GetRequiredService<ITabController>();
+        private readonly IMfaController mfaController = Globals.GetCurrentServiceProvider().GetRequiredService<IMfaController>();
 
         /// <summary>Initializes a new instance of the <see cref="SiteSettingsController"/> class.</summary>
         /// <param name="navigationManager">A manager to provide navigation services.</param>
@@ -569,13 +570,21 @@ namespace Dnn.PersonaBar.SiteSettings.Services
                         urlSettings.VanityUrlPrefix,
                         ProfileDefaultVisibility = userSettings["Profile_DefaultVisibility"] == null ? (int)UserVisibilityMode.AdminOnly : Convert.ToInt32(userSettings["Profile_DefaultVisibility"], CultureInfo.InvariantCulture),
                         ProfileDisplayVisibility = PortalController.GetPortalSettingAsBoolean(this.portalController, "Profile_DisplayVisibility", pid, true),
-                        MfaLogin = MfaController.IsEnabled(this.portalController, pid),
+                        MfaProvider = this.mfaController.GetProvider(pid)?.Name ?? string.Empty,
+                        MfaMaxFailures = this.mfaController.GetMaxFailures(pid),
+                        MfaLockoutMinutes = this.mfaController.GetLockoutMinutes(pid),
                     },
                     UserVisibilityOptions = Enum.GetValues(typeof(UserVisibilityMode)).Cast<UserVisibilityMode>().Select(
                         v => new
                         {
                             label = v.ToString(),
                             value = (int)v,
+                        }).ToList(),
+                    MfaProviders = this.mfaController.Providers.Select(
+                        provider => new
+                        {
+                            label = provider.GetDisplayName(),
+                            value = provider.Name,
                         }).ToList(),
                 });
             }
@@ -603,6 +612,13 @@ namespace Dnn.PersonaBar.SiteSettings.Services
                     return this.Request.CreateErrorResponse(HttpStatusCode.Unauthorized, AuthFailureMessage);
                 }
 
+                if ((!string.IsNullOrEmpty(request.MfaProvider) && this.mfaController.Providers.All(provider => provider.Name != request.MfaProvider))
+                    || request.MfaMaxFailures is < 1 or > 1440
+                    || request.MfaLockoutMinutes is < 1 or > 1440)
+                {
+                    return this.Request.CreateErrorResponse(HttpStatusCode.BadRequest, "Invalid MFA settings.");
+                }
+
                 if (Config.GetFriendlyUrlProvider() == "advanced")
                 {
                     PortalController.UpdatePortalSetting(this.portalController, pid, FriendlyUrlSettings.RedirectOldProfileUrlSetting, request.RedirectOldProfileUrl ? "Y" : "N", false);
@@ -611,9 +627,19 @@ namespace Dnn.PersonaBar.SiteSettings.Services
                 PortalController.UpdatePortalSetting(this.portalController, pid, FriendlyUrlSettings.VanityUrlPrefixSetting, request.VanityUrlPrefix, false);
                 PortalController.UpdatePortalSetting(this.portalController, pid, "Profile_DefaultVisibility", request.ProfileDefaultVisibility.ToString(CultureInfo.InvariantCulture), false);
                 PortalController.UpdatePortalSetting(this.portalController, pid, "Profile_DisplayVisibility", request.ProfileDisplayVisibility.ToString(), true);
-                if (request.MfaLogin.HasValue)
+                if (request.MfaProvider != null)
                 {
-                    PortalController.UpdatePortalSetting(this.portalController, pid, MfaController.EnabledSetting, request.MfaLogin.Value.ToString(), true);
+                    PortalController.UpdatePortalSetting(this.portalController, pid, MfaController.ProviderSetting, request.MfaProvider, true);
+                }
+
+                if (request.MfaMaxFailures.HasValue)
+                {
+                    PortalController.UpdatePortalSetting(this.portalController, pid, MfaController.MaxFailuresSetting, request.MfaMaxFailures.Value.ToString(CultureInfo.InvariantCulture), true);
+                }
+
+                if (request.MfaLockoutMinutes.HasValue)
+                {
+                    PortalController.UpdatePortalSetting(this.portalController, pid, MfaController.LockoutMinutesSetting, request.MfaLockoutMinutes.Value.ToString(CultureInfo.InvariantCulture), true);
                 }
 
                 DataCache.ClearPortalCache(pid, false);

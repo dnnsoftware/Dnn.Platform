@@ -45,6 +45,12 @@
     "destination": "Install/JavaScriptLibrary"
   },
   {
+    "name": "qrcode-generator",
+    "folder": "DNN Platform/JavaScript Libraries/qrcode-generator/",
+    "destination": "Install/JavaScriptLibrary",
+    "excludes": [ "package.json", "build.js", "node_modules/**/*" ]
+  },
+  {
     "name": "Selectize",
     "folder": "DNN Platform/JavaScript Libraries/Selectize/",
     "destination": "Install/JavaScriptLibrary"

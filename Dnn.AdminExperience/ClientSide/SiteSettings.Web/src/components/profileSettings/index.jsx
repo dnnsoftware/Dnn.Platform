@@ -14,7 +14,8 @@ class ProfileSettingsPanelBody extends Component {
     constructor() {
         super();
         this.state = {
-            profileSettings: undefined
+            profileSettings: undefined,
+            mfaProviders: []
         };
     }
 
@@ -38,7 +39,8 @@ class ProfileSettingsPanelBody extends Component {
         const {props} = this;
         props.dispatch(SiteBehaviorActions.getProfileSettings(props.portalId, (data) => {
             this.setState({
-                profileSettings: Object.assign({}, data.Settings)
+                profileSettings: Object.assign({}, data.Settings),
+                mfaProviders: data.MfaProviders
             });
         }));
     }
@@ -57,7 +59,7 @@ class ProfileSettingsPanelBody extends Component {
         let {state, props} = this;
 
         let profileSettings = Object.assign({}, state.profileSettings);
-        if (key === "ProfileDefaultVisibility") {
+        if (key === "ProfileDefaultVisibility" || key === "MfaProvider") {
             profileSettings[key] = event.value;
         }
         else {
@@ -70,9 +72,17 @@ class ProfileSettingsPanelBody extends Component {
         props.dispatch(SiteBehaviorActions.profileSettingsClientModified(profileSettings));
     }
 
+    isValidMfaNumber(value) {
+        return /^\d+$/.test(value) && value >= 1 && value <= 1440;
+    }
+
     onUpdate(event) {
         event.preventDefault();
         const {props, state} = this;
+        const {MfaMaxFailures, MfaLockoutMinutes} = state.profileSettings;
+        if (!this.isValidMfaNumber(MfaMaxFailures) || !this.isValidMfaNumber(MfaLockoutMinutes)) {
+            return;
+        }
 
         props.dispatch(SiteBehaviorActions.updateProfileSettings(state.profileSettings, () => {
             util.utilities.notify(resx.get("SettingsUpdateSuccess"));
@@ -125,20 +135,32 @@ class ProfileSettingsPanelBody extends Component {
                     </div>
                 </InputGroup>
                 <InputGroup>
-                    <div className="profileSettings-row_switch">
-                        <Label
-                            labelType="inline"
-                            tooltipMessage={resx.get("MfaLogin.Help")}
-                            label={resx.get("MfaLogin")}
-                        />
-                        <Switch
-                            onText={resx.get("SwitchOn")}
-                            offText={resx.get("SwitchOff")}
-                            value={state.profileSettings.MfaLogin}
-                            onChange={this.onSettingChange.bind(this, "MfaLogin")}
-                        />
-                    </div>
+                    <Label
+                        tooltipMessage={resx.get("MfaProvider.Help")}
+                        tooltipPlace="bottom"
+                        label={resx.get("MfaProvider")}
+                    />
+                    <Dropdown
+                        options={[{ label: resx.get("MfaOff"), value: "" }, ...state.mfaProviders]}
+                        value={state.profileSettings.MfaProvider}
+                        onSelect={this.onSettingChange.bind(this, "MfaProvider")}
+                    />
                 </InputGroup>
+                {state.profileSettings.MfaProvider && ["MfaMaxFailures", "MfaLockoutMinutes"].map((key) =>
+                    <InputGroup key={key}>
+                        <Label
+                            tooltipMessage={resx.get(key + ".Help")}
+                            label={resx.get(key)}
+                        />
+                        <SingleLineInputWithError
+                            withLabel={false}
+                            error={!this.isValidMfaNumber(state.profileSettings[key])}
+                            errorMessage={resx.get("MfaNumber.ErrorMessage")}
+                            value={state.profileSettings[key]}
+                            onChange={this.onSettingChange.bind(this, key)}
+                        />
+                    </InputGroup>
+                )}
             </div>;
             const columnTwo = <div key="column-two" className="right-column">
                 <InputGroup>

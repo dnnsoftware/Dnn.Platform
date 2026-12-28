@@ -17,18 +17,22 @@ namespace Dnn.PersonaBar.Users.Components.Prompt.Commands
         [FlagParameter("id", "Prompt_ResetMfa_FlagId", "Integer", true)]
         private const string FlagId = "id";
 
-        private IUserValidator userValidator;
+        private readonly IUserValidator userValidator;
+        private readonly IMfaController mfaController;
 
         /// <summary>Initializes a new instance of the <see cref="ResetMfa"/> class.</summary>
-        public ResetMfa()
-            : this(new UserValidator())
+        /// <param name="mfaController">The MFA controller.</param>
+        public ResetMfa(IMfaController mfaController)
+            : this(new UserValidator(), mfaController)
         {
         }
 
         /// <summary>Initializes a new instance of the <see cref="ResetMfa"/> class.</summary>
         /// <param name="userValidator">The user validator.</param>
-        public ResetMfa(IUserValidator userValidator)
+        /// <param name="mfaController">The MFA controller.</param>
+        public ResetMfa(IUserValidator userValidator, IMfaController mfaController)
         {
+            this.mfaController = mfaController;
             this.userValidator = userValidator;
         }
 
@@ -59,7 +63,7 @@ namespace Dnn.PersonaBar.Users.Components.Prompt.Commands
                 return errorResultModel;
             }
 
-            MfaController.Reset(userInfo.UserID);
+            this.mfaController.Reset(userInfo.UserID);
             return new ConsoleResultModel(this.LocalizeString("Prompt_MfaReset")) { Records = 1 };
         }
     }

@@ -17,5 +17,13 @@ namespace Dnn.AuthServices.Jwt.Components.Entity
         /// <summary>The authentication password.</summary>
         [JsonProperty("p")]
         public string Password;
+
+        /// <summary>The code for multi-factor authentication, if the site requires it.</summary>
+        [JsonProperty("c")]
+        public string MfaCode;
+
+        /// <summary>The <see cref="LoginResultData.MfaToken"/> of the response that asked for the code, if it had one.</summary>
+        [JsonProperty("m")]
+        public string MfaToken;
     }
 }

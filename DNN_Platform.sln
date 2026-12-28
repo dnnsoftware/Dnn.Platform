@@ -322,6 +322,15 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Config", "Config", "{15EE26
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Skins", "Skins", "{C885195F-A9B0-4397-926C-E62CEB9FC5E3}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "qrcode-generator", "qrcode-generator", "{8D0A2B0C-5C0E-4B7B-9A57-3C1B6E0F7D21}"
+	ProjectSection(SolutionItems) = preProject
+		DNN Platform\JavaScript Libraries\qrcode-generator\build.js = DNN Platform\JavaScript Libraries\qrcode-generator\build.js
+		DNN Platform\JavaScript Libraries\qrcode-generator\LICENSE.txt = DNN Platform\JavaScript Libraries\qrcode-generator\LICENSE.txt
+		DNN Platform\JavaScript Libraries\qrcode-generator\package.json = DNN Platform\JavaScript Libraries\qrcode-generator\package.json
+		DNN Platform\JavaScript Libraries\qrcode-generator\qrcode-generator.dnn = DNN Platform\JavaScript Libraries\qrcode-generator\qrcode-generator.dnn
+		DNN Platform\JavaScript Libraries\qrcode-generator\releaseNotes.txt = DNN Platform\JavaScript Libraries\qrcode-generator\releaseNotes.txt
+	EndProjectSection
+EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Selectize", "Selectize", "{FC9953A0-E403-4129-AF4F-3398E58F8ACF}"
 	ProjectSection(SolutionItems) = preProject
 		DNN Platform\JavaScript Libraries\Selectize\dnn.combobox.js = DNN Platform\JavaScript Libraries\Selectize\dnn.combobox.js
@@ -4245,6 +4254,7 @@ Global
 		{15EE268D-2073-4489-9BB2-26E34D65A8DC} = {22307C17-79AA-48AF-B0DF-6EDDC13048F5}
 		{C885195F-A9B0-4397-926C-E62CEB9FC5E3} = {29273BE6-1AA8-4970-98A0-41BFFEEDA67B}
 		{FC9953A0-E403-4129-AF4F-3398E58F8ACF} = {886DB964-63D4-4841-81D1-5A7360C98230}
+		{8D0A2B0C-5C0E-4B7B-9A57-3C1B6E0F7D21} = {886DB964-63D4-4841-81D1-5A7360C98230}
 		{946F0EA1-6187-4878-A32F-B7BF70E13CE5} = {2E2CA195-01E2-4754-8F3C-1598B894C2C9}
 		{E29D5AAB-B4AE-4DE0-8443-EBF40865030A} = {FDDC95FE-3341-4AED-A93E-7A5DF85A55C2}
 		{2C624453-4ED2-4BCB-9D71-664AC7D5955C} = {FDDC95FE-3341-4AED-A93E-7A5DF85A55C2}

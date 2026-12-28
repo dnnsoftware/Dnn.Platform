@@ -4,6 +4,8 @@
 
 namespace Dnn.AuthServices.Jwt.Services
 {
+    using System.Net;
+    using System.Net.Http;
     using System.Net.Http.Headers;
     using System.Web.Http;
 
@@ -30,6 +32,8 @@ namespace Dnn.AuthServices.Jwt.Services
         /// Clients that want to go cookie-less should call this API to log in and receive
         /// a JSON Web Token (JWT) that allows them to authenticate the users to other
         /// secure API endpoints afterward.
+        /// If the site requires multi-factor authentication, the first response is 401 with <c>mfa-required</c> in the
+        /// <c>WWW-Authenticate</c> header, and a <c>mfaToken</c> in the body if a code was sent. Repeat the call with the code.
         /// </summary>
         /// <remarks>AllowAnonymous attribute must stay in this call even though the
         /// DnnAuthorize attribute is present at a class level.</remarks>
@@ -95,7 +99,15 @@ namespace Dnn.AuthServices.Jwt.Services
             if (!string.IsNullOrEmpty(result.Error))
             {
                 // HACK: this will return the scheme with the error message as a challenge; non-standard method
-                return this.Unauthorized(new AuthenticationHeaderValue(JwtController.AuthScheme, result.Error));
+                var challenge = new AuthenticationHeaderValue(JwtController.AuthScheme, result.Error);
+                if (result.MfaToken == null)
+                {
+                    return this.Unauthorized(challenge);
+                }
+
+                var response = this.Request.CreateResponse(HttpStatusCode.Unauthorized, new { mfaToken = result.MfaToken, });
+                response.Headers.WwwAuthenticate.Add(challenge);
+                return this.ResponseMessage(response);
             }
 
             return this.Ok(result);

@@ -19,6 +19,7 @@ namespace Dnn.AuthServices.Jwt.Components.Common.Controllers
 
     using DotNetNuke.Abstractions.Application;
     using DotNetNuke.Abstractions.Portals;
+    using DotNetNuke.Common;
     using DotNetNuke.Entities.Controllers;
     using DotNetNuke.Entities.Host;
     using DotNetNuke.Entities.Portals;
@@ -29,6 +30,7 @@ namespace Dnn.AuthServices.Jwt.Components.Common.Controllers
     using DotNetNuke.Security.Mfa;
     using DotNetNuke.Services.Log.EventLog;
     using DotNetNuke.Web.Api;
+    using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Logging;
     using Microsoft.IdentityModel.JsonWebTokens;
     using Microsoft.IdentityModel.Tokens;
@@ -203,11 +205,11 @@ namespace Dnn.AuthServices.Jwt.Components.Common.Controllers
                 return EmptyWithError("bad-credentials");
             }
 
-            if (MfaController.IsEnabled(PortalController.Instance, portalSettings.PortalId))
+            var mfaResult = CheckMfa(userInfo, portalSettings, loginData);
+            if (mfaResult != null)
             {
-                // A token for just a password would bypass the multi-factor authentication of the login page.
-                Logger.LogTrace("site requires multi-factor authentication");
-                return EmptyWithError("mfa-required");
+                Logger.LogTrace("multi-factor authentication: {error}", mfaResult.Error);
+                return mfaResult;
             }
 
             // save hash values in DB so no one with access can create JWT header from existing data
@@ -332,6 +334,40 @@ namespace Dnn.AuthServices.Jwt.Components.Common.Controllers
         private static LoginResultData EmptyWithError(string error)
         {
             return new LoginResultData { Error = error, };
+        }
+
+        /// <summary>Checks the code for multi-factor authentication, or asks for one, if the site requires it.</summary>
+        /// <param name="user">The user whose password was accepted.</param>
+        /// <param name="portalSettings">The site.</param>
+        /// <param name="loginData">The login data.</param>
+        /// <returns>The error to return, or <see langword="null"/> if the user can log in.</returns>
+        private static LoginResultData CheckMfa(UserInfo user, IPortalSettings portalSettings, LoginData loginData)
+        {
+            var mfaController = Globals.GetCurrentServiceProvider().GetRequiredService<IMfaController>();
+            if (mfaController.GetProvider(portalSettings.PortalId) == null)
+            {
+                return null;
+            }
+
+            if (!mfaController.IsEnrolled(user.UserID, portalSettings.PortalId))
+            {
+                // The setup, with its QR code and recovery code, is done at the login page.
+                return EmptyWithError("mfa-setup-required");
+            }
+
+            if (string.IsNullOrEmpty(loginData.MfaCode))
+            {
+                var challenge = mfaController.Start(user, portalSettings);
+                return new LoginResultData { Error = challenge.SendFailed ? "mfa-send-failed" : "mfa-required", MfaToken = challenge.Token, };
+            }
+
+            return mfaController.Verify(user, portalSettings.PortalId, loginData.MfaToken, loginData.MfaCode).Status switch
+            {
+                MfaVerifyStatus.Verified => null,
+                MfaVerifyStatus.Recovered => EmptyWithError("mfa-setup-required"),
+                MfaVerifyStatus.LockedOut => EmptyWithError("mfa-locked-out"),
+                _ => EmptyWithError("bad-mfa-code"),
+            };
         }
 
         private static string CreateJwtToken(byte[] symmetricKey, string issuer, PersistedToken persistedToken, IEnumerable<string> roles)

@@ -237,24 +237,24 @@ namespace DotNetNuke.Modules.Admin.Authentication {
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Label lblMfaTitle;
-        /// <summary>phMfaSetup control.</summary>
+        /// <summary>litMfaInstructions control.</summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.PlaceHolder phMfaSetup;
-        /// <summary>lblMfaSetupHelp control.</summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblMfaSetupHelp;
+        protected global::System.Web.UI.WebControls.Literal litMfaInstructions;
         /// <summary>pnlMfaQrCode control.</summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Panel pnlMfaQrCode;
+        /// <summary>pnlMfaKey control.</summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Panel pnlMfaKey;
         /// <summary>plMfaKey control.</summary>
         /// <remarks>
         /// Auto-generated field.

@@ -33,6 +33,7 @@
     <PackageReference Include="Microsoft.Web.Infrastructure" />
     <PackageReference Include="MimeKit" />
     <PackageReference Include="Newtonsoft.Json" />
+    <PackageReference Include="Otp.NET" />
     <PackageReference Include="PetaPoco.Compiled" />
     <PackageReference Include="Portable.BouncyCastle" />
     <PackageReference Include="QuickIO.NET" />

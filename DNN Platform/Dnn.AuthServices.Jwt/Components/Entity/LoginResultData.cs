@@ -26,6 +26,10 @@ namespace Dnn.AuthServices.Jwt.Components.Entity
         [JsonProperty("renewalToken")]
         public string RenewalToken { get; set; }
 
+        /// <summary>Gets or sets the token to send back with the code for multi-factor authentication.</summary>
+        [JsonProperty("mfaToken", NullValueHandling = NullValueHandling.Ignore)]
+        public string MfaToken { get; set; }
+
         /// <summary>Gets or sets any error message.</summary>
         [JsonIgnore]
         public string Error { get; set; }

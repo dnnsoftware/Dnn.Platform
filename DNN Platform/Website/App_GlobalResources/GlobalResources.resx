@@ -1509,4 +1509,32 @@ Sincerely,
   <data name="Registered Users.RoleDescription" xml:space="preserve">
     <value>All users that have an account on this site and (in case verification has been activated) have been verified.</value>
   </data>
+  <data name="MfaTotp.Text" xml:space="preserve">
+    <value>Authenticator app</value>
+  </data>
+  <data name="MfaTotpSetup.Text" xml:space="preserve">
+    <value>This site requires a code from an authenticator app at login. Set it up once:&lt;br /&gt;1. Install an authenticator app on your phone, such as Google Authenticator or Microsoft Authenticator.&lt;br /&gt;2. In the app, choose to add an account and scan the QR code below.&lt;br /&gt;3. Enter the 6-digit code that the app shows.</value>
+  </data>
+  <data name="MfaTotpCode.Text" xml:space="preserve">
+    <value>Enter the 6-digit code that your authenticator app shows for this site. If it is not accepted, check that the time on your phone is set automatically.</value>
+  </data>
+  <data name="MfaEmail.Text" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="MfaEmailCode.Text" xml:space="preserve">
+    <value>We sent a 6-digit code to your email address. Enter it within 10 minutes. To get a new code, log in again.</value>
+  </data>
+  <data name="EMAIL_MFA_CODE_SUBJECT.Text" xml:space="preserve">
+    <value>[Portal:PortalName] login code</value>
+  </data>
+  <data name="EMAIL_MFA_CODE_BODY.Text" xml:space="preserve">
+    <value>Dear [Custom:2],
+
+Your code to log in to [Portal:PortalName] is: [Custom:0]
+
+The code is valid for [Custom:1] minutes. If you did not try to log in, someone else knows your password: please change it.
+
+Sincerely,
+[Portal:PortalName]</value>
+  </data>
 </root>

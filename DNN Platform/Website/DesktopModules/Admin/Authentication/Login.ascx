@@ -85,15 +85,13 @@
     </asp:panel>
     <asp:panel id="pnlMfa" runat="server" visible="false" cssclass="dnnMfa" defaultbutton="cmdMfaVerify">
         <h2><asp:label id="lblMfaTitle" runat="server" resourcekey="MfaTitle" /></h2>
-        <asp:placeholder id="phMfaSetup" runat="server">
-            <div class="dnnFormMessage dnnFormInfo"><asp:label id="lblMfaSetupHelp" runat="server" resourcekey="MfaSetupHelp" /></div>
-            <asp:panel id="pnlMfaQrCode" runat="server" cssclass="dnnMfaQrCode" />
-            <div class="dnnFormItem">
+        <asp:placeholder id="phMfaCode" runat="server">
+            <div class="dnnFormMessage dnnFormInfo"><asp:literal id="litMfaInstructions" runat="server" enableviewstate="false" /></div>
+            <asp:panel id="pnlMfaQrCode" runat="server" cssclass="dnnMfaQrCode" enableviewstate="false" />
+            <asp:panel id="pnlMfaKey" runat="server" cssclass="dnnFormItem">
                 <dnn:label id="plMfaKey" controlname="lblMfaKey" runat="server" resourcekey="MfaKey" />
                 <asp:label id="lblMfaKey" runat="server" cssclass="dnnMfaCode" enableviewstate="false" />
-            </div>
-        </asp:placeholder>
-        <asp:placeholder id="phMfaCode" runat="server">
+            </asp:panel>
             <div class="dnnFormItem">
                 <dnn:label id="plMfaCode" controlname="txtMfaCode" runat="server" resourcekey="MfaCode" />
                 <asp:textbox id="txtMfaCode" runat="server" maxlength="30" autocomplete="one-time-code" />
