@@ -145,6 +145,7 @@
 &lt;tr&gt;&lt;td nowrap="nowrap"&gt;Allow icon resize&lt;/td&gt;&lt;td&gt;Allow the user to resize the icons.&lt;/td&gt;&lt;/tr&gt;
 &lt;tr&gt;&lt;td nowrap="nowrap"&gt;Default view&lt;/td&gt;&lt;td&gt;Determines the default view. Simple view will show icons with page descriptions as tooltips. Detailed view will show a list with descriptions for each item.&lt;/td&gt;&lt;/tr&gt;
 &lt;tr&gt;&lt;td nowrap="nowrap"&gt;Allow view change&lt;/td&gt;&lt;td&gt;Allow the user to switch between detailed and simple views.&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td nowrap="nowrap"&gt;Display text&lt;/td&gt;&lt;td&gt;Choose whether each item shows the page name, the page description, or both. When both are selected, the description is shown in Detailed View and in the tooltip. When only the description is selected, pages without a description show their name.&lt;/td&gt;&lt;/tr&gt;
 &lt;tr&gt;&lt;td nowrap="nowrap"&gt;Show tooltip&lt;/td&gt;&lt;td&gt;Show a tooltip with detailed description when hovering over icons in Simple View.&lt;/td&gt;&lt;/tr&gt;
 &lt;tr&gt;&lt;td nowrap="nowrap"&gt;Width&lt;/td&gt;&lt;td&gt;Leave this field empty to allow the icons to expand horizontally or enter a pixel value to minimize the console width.  E.g. Set this value to 400 for 2 columns of icons.&lt;/td&gt;&lt;/tr&gt;
 &lt;/table&gt;
@@ -191,6 +192,21 @@
   </data>
   <data name="Show.Text" xml:space="preserve">
     <value>Detailed View</value>
+  </data>
+  <data name="DisplayText.Help" xml:space="preserve">
+    <value>Choose whether each item shows the page name, the page description, or both. When both are selected, the description is shown in Detailed View and in the tooltip. When only the description is selected, pages without a description show their name.</value>
+  </data>
+  <data name="DisplayText.Text" xml:space="preserve">
+    <value>Display Text</value>
+  </data>
+  <data name="DisplayTextBoth.Text" xml:space="preserve">
+    <value>Name and Description</value>
+  </data>
+  <data name="DisplayTextName.Text" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="DisplayTextDescription.Text" xml:space="preserve">
+    <value>Description</value>
   </data>
   <data name="ShowTooltip.Help" xml:space="preserve">
     <value>Check this box to display a detailed description when hovering over icons in Simple View.</value>

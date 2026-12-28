@@ -180,6 +180,9 @@ public partial class ViewConsole : PortalModuleBase
         }
     }
 
+    /// <summary>Gets which page text is displayed: <c>Both</c>, <c>Name</c>, or <c>Description</c>.</summary>
+    public string DisplayText => this.Settings.ContainsKey("DisplayText") ? this.Settings["DisplayText"].ToString() : "Both";
+
     /// <summary>Gets a value indicating whether the tooltips should be shown.</summary>
     public bool ShowTooltip => !this.Settings.ContainsKey("ShowTooltip") || bool.Parse(this.Settings["ShowTooltip"].ToString());
 
@@ -337,8 +340,22 @@ public partial class ViewConsole : PortalModuleBase
             }
 
             sb.Append("</a>");
-            sb.Append("<h3>{3}</h3>");
-            sb.Append("<div>{4}</div>");
+
+            // a page without a description falls back to its name, so that it doesn't render as a blank item
+            if (this.DisplayText == "Description" && !string.IsNullOrWhiteSpace(tab.Description))
+            {
+                sb.Append("<h3 class=\"console-description\">{4}</h3>");
+            }
+            else
+            {
+                sb.Append("<h3>{3}</h3>");
+            }
+
+            if (this.DisplayText == "Both")
+            {
+                sb.Append("<div>{4}</div>");
+            }
+
             sb.Append("</div>");
 
             ////const string contentHtml = "<div>" + "<a href=\"{0}\"><img src=\"{1}\" alt=\"{3}\" width=\"16px\" height=\"16px\"/><img src=\"{2}\" alt=\"{3}\" width=\"32px\" height=\"32px\"/></a>" + "<h3>{3}</h3>" + "<div>{4}</div>" + "</div>";
