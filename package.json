@@ -29,6 +29,7 @@
     "DNN Platform/Modules/ResourceManager/ResourceManager.Web",
     "DNN Platform/Modules/BulkInstall/BulkInstall.Web",
     "DNN Platform/Skins/Aperture",
+    "DNN Platform/JavaScript Libraries/qrcode-generator",
     "DNN Platform/Dnn.ClientSide",
     "DNN Platform/Dnn.ClientSide/types/dnn",
     "DNN Platform/Modules/Samples/Dnn.ContactList.SpaReact"

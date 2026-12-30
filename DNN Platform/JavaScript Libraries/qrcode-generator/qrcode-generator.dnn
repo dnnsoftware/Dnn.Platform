@@ -1,0 +1,36 @@
+<dotnetnuke type="Package" version="5.0">
+  <packages>
+    <package name="qrcode-generator" type="JavaScript_Library" version="02.00.04" isSystem="true">
+      <friendlyName>QR Code Generator JavaScript Library</friendlyName>
+      <description>Generates QR codes as SVG, image or table.</description>
+      <iconFile>Icons\Sigma\Extensions_32x32_Standard.png</iconFile>
+      <owner>
+        <name>.NET Foundation and Contributors</name>
+        <organization>DNN Community</organization>
+        <url>https://dnncommunity.org</url>
+        <email>info@dnncommunity.org</email>
+      </owner>
+      <license src="LICENSE.txt" />
+      <releaseNotes src="releaseNotes.txt" />
+      <azureCompatible>true</azureCompatible>
+      <components>
+        <component type="JavaScript_Library">
+          <javaScriptLibrary>
+            <libraryName>qrcode-generator</libraryName>
+            <fileName>qrcode.js</fileName>
+            <objectName>qrcode</objectName>
+            <CDNPath>https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/2.0.4/qrcode.js</CDNPath>
+          </javaScriptLibrary>
+        </component>
+        <component type="JavaScriptFile">
+          <jsfiles>
+            <libraryFolderName>qrcode-generator</libraryFolderName>
+            <jsfile>
+              <name>qrcode.js</name>
+            </jsfile>
+          </jsfiles>
+        </component>
+      </components>
+    </package>
+  </packages>
+</dotnetnuke>

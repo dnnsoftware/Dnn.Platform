@@ -31,10 +31,12 @@ namespace DotNetNuke.Modules.Admin.Authentication
     using DotNetNuke.Entities.Tabs;
     using DotNetNuke.Entities.Users;
     using DotNetNuke.Framework;
+    using DotNetNuke.Framework.JavaScriptLibraries;
     using DotNetNuke.Instrumentation;
     using DotNetNuke.Modules.Admin.Users;
     using DotNetNuke.Security;
     using DotNetNuke.Security.Membership;
+    using DotNetNuke.Security.Mfa;
     using DotNetNuke.Security.Permissions;
     using DotNetNuke.Services.Authentication;
     using DotNetNuke.Services.Authentication.OAuth;
@@ -56,12 +58,14 @@ namespace DotNetNuke.Modules.Admin.Authentication
     public partial class Login : UserModuleBase
     {
         private const string LOGINPATH = "/login";
+        private const int MfaPageNo = 5;
         private static readonly ILogger Logger = DnnLoggingController.GetLogger<Login>();
 
         private static readonly Regex UserLanguageRegex = new Regex("(.*)(&|\\?)(language=)([^&\\?]+)(.*)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
         private readonly INavigationManager navigationManager;
         private readonly IEventLogger eventLogger;
+        private readonly IMfaController mfaController;
 
         private readonly List<AuthenticationLoginBase> loginControls = new List<AuthenticationLoginBase>();
         private readonly List<AuthenticationLoginBase> defaultAuthLogin = new List<AuthenticationLoginBase>();
@@ -94,6 +98,7 @@ namespace DotNetNuke.Modules.Admin.Authentication
         {
             this.navigationManager = navigationManager ?? this.DependencyProvider.GetRequiredService<INavigationManager>();
             this.eventLogger = eventLogger ?? this.DependencyProvider.GetRequiredService<IEventLogger>();
+            this.mfaController = this.DependencyProvider.GetRequiredService<IMfaController>();
         }
 
         /// <summary>Gets the Redirect URL (after successful login).</summary>
@@ -355,6 +360,62 @@ namespace DotNetNuke.Modules.Admin.Authentication
             || this.LoginStatus == UserLoginStatus.LOGIN_INSECUREADMINPASSWORD;
 #pragma warning disable CS0618 // UserLoginStatus.LOGIN_INSECUREHOSTPASSWORD is deprecated
 
+        /// <summary>Gets or sets the ID of the user whose credentials were accepted and who has to enter an MFA code.</summary>
+        private int? MfaUserId
+        {
+            get => (int?)this.ViewState["MfaUserId"];
+            set => this.ViewState["MfaUserId"] = value;
+        }
+
+        /// <summary>Gets or sets the time until which the MFA step has to be completed and its result can be used.</summary>
+        private DateTime? MfaExpires
+        {
+            get => (DateTime?)this.ViewState["MfaExpires"];
+            set => this.ViewState["MfaExpires"] = value;
+        }
+
+        /// <summary>Gets or sets the token of the MFA challenge.</summary>
+        private string MfaToken
+        {
+            get => (string)this.ViewState["MfaToken"];
+            set => this.ViewState["MfaToken"] = value;
+        }
+
+        /// <summary>Gets or sets a value indicating whether the MFA code could not be sent.</summary>
+        private bool MfaSendFailed
+        {
+            get => (bool?)this.ViewState["MfaSendFailed"] ?? false;
+            set => this.ViewState["MfaSendFailed"] = value;
+        }
+
+        /// <summary>Gets or sets a value indicating whether the user has to set up MFA.</summary>
+        private bool MfaIsSetup
+        {
+            get => (bool?)this.ViewState["MfaIsSetup"] ?? false;
+            set => this.ViewState["MfaIsSetup"] = value;
+        }
+
+        /// <summary>Gets or sets the URI to show as a QR code to set up MFA.</summary>
+        private string MfaSetupUri
+        {
+            get => (string)this.ViewState["MfaSetupUri"];
+            set => this.ViewState["MfaSetupUri"] = value;
+        }
+
+        /// <summary>Gets or sets the key to set up MFA without the QR code.</summary>
+        private string MfaSetupKey
+        {
+            get => (string)this.ViewState["MfaSetupKey"];
+            set => this.ViewState["MfaSetupKey"] = value;
+        }
+
+        /// <summary>Gets or sets a value indicating whether <see cref="MfaUserId"/> entered a right code.</summary>
+        private bool MfaVerified
+        {
+            get => (bool?)this.ViewState["MfaVerified"] ?? false;
+            set => this.ViewState["MfaVerified"] = value;
+        }
+
         private IPortalAliasInfo CurrentPortalAlias => this.PortalSettings.PortalAlias;
 
         /// <summary>Page_Init runs when the control is initialised.</summary>
@@ -403,6 +464,8 @@ namespace DotNetNuke.Modules.Admin.Authentication
             this.cmdAssociate.Click += this.cmdAssociate_Click;
             this.cmdCreateUser.Click += this.cmdCreateUser_Click;
             this.cmdProceed.Click += this.cmdProceed_Click;
+            this.cmdMfaVerify.Click += this.CmdMfaVerify_Click;
+            this.cmdMfaContinue.Click += this.CmdMfaContinue_Click;
 
             // Verify if portal has a customized login page
             if (!Null.IsNull(this.PortalSettings.LoginTabId) && Globals.IsAdminControl())
@@ -784,6 +847,137 @@ namespace DotNetNuke.Modules.Admin.Authentication
                 ? Regex.Replace(url, "(.*)(/" + originalLanguage + "/)(.*)", "$1/" + newLanguage + "/$3", RegexOptions.IgnoreCase)
                 : UserLanguageRegex.Replace(url, "$1$2$3" + newLanguage + "$5");
             return returnValue;
+        }
+
+        private void CmdMfaVerify_Click(object sender, EventArgs e)
+        {
+            if (!this.CheckMfaPending() || this.MfaVerified)
+            {
+                return;
+            }
+
+            var user = this.GetMfaUser();
+            var result = this.mfaController.Verify(user, this.PortalId, this.MfaToken, this.txtMfaCode.Text);
+            this.txtMfaCode.Text = string.Empty;
+            switch (result.Status)
+            {
+                case MfaVerifyStatus.Verified:
+                    this.MfaVerified = true;
+                    if (result.RecoveryCode == null)
+                    {
+                        this.ValidateUser(user, this.AuthenticationType != "DNN");
+                        break;
+                    }
+
+                    this.lblMfaRecoveryCode.Text = result.RecoveryCode;
+                    this.ShowPanel();
+                    break;
+                case MfaVerifyStatus.Recovered:
+                    this.AddModuleMessage("MfaRecovered", ModuleMessage.ModuleMessageType.YellowWarning, true);
+                    this.StartMfa(user);
+                    break;
+                case MfaVerifyStatus.LockedOut:
+                    this.AddLocalizedModuleMessage(string.Format(CultureInfo.CurrentCulture, Localization.GetString("MfaLockedOut", this.LocalResourceFile), this.mfaController.GetLockoutMinutes(this.PortalId)), ModuleMessage.ModuleMessageType.RedError, true);
+                    break;
+                default:
+                    this.AddModuleMessage("MfaInvalid", ModuleMessage.ModuleMessageType.RedError, true);
+                    break;
+            }
+        }
+
+        private void CmdMfaContinue_Click(object sender, EventArgs e)
+        {
+            if (this.CheckMfaPending() && this.MfaVerified)
+            {
+                this.ValidateUser(this.GetMfaUser(), this.AuthenticationType != "DNN");
+            }
+        }
+
+        private UserInfo GetMfaUser() => UserController.GetUserById(this.HostSettings, this.PortalId, this.MfaUserId.Value);
+
+        /// <summary>Checks that a user is in the MFA step, and goes back to the login form if that took too long.</summary>
+        /// <returns><see langword="true"/> if the step can continue, otherwise <see langword="false"/>.</returns>
+        private bool CheckMfaPending()
+        {
+            if (this.MfaUserId == null)
+            {
+                return false;
+            }
+
+            if (this.MfaExpires > DateTime.UtcNow && this.mfaController.GetProvider(this.PortalId) != null)
+            {
+                return true;
+            }
+
+            this.MfaUserId = null;
+            this.MfaVerified = false;
+            this.PageNo = 0;
+            this.AddModuleMessage("MfaExpired", ModuleMessage.ModuleMessageType.YellowWarning, true);
+            this.ShowPanel();
+            return false;
+        }
+
+        /// <summary>Shows the MFA step, unless the user already completed it or the site does not require it.</summary>
+        /// <param name="user">The user whose credentials were accepted.</param>
+        /// <returns><see langword="true"/> if the user has to complete the MFA step first, otherwise <see langword="false"/>.</returns>
+        private bool RequireMfa(UserInfo user)
+        {
+            if (this.mfaController.GetProvider(this.PortalId) == null
+                || (this.MfaVerified && this.MfaUserId == user.UserID && this.MfaExpires > DateTime.UtcNow))
+            {
+                return false;
+            }
+
+            // Registration and 3rd party login providers may already have called UserController.UserLogin.
+            PortalSecurity.Instance.SignOut();
+
+            this.MfaUserId = user.UserID;
+            this.MfaExpires = DateTime.UtcNow.AddMinutes(10);
+            this.PageNo = MfaPageNo;
+            this.StartMfa(user);
+            return true;
+        }
+
+        private void StartMfa(UserInfo user)
+        {
+            var challenge = this.mfaController.Start(user, this.PortalSettings);
+            this.MfaVerified = false;
+            this.MfaToken = challenge.Token;
+            this.MfaIsSetup = challenge.Setup != null;
+            this.MfaSetupUri = challenge.Setup?.Uri;
+            this.MfaSetupKey = challenge.Setup?.Key;
+            this.MfaSendFailed = challenge.SendFailed;
+            this.ShowPanel();
+        }
+
+        private void BindMfa()
+        {
+            this.phMfaCode.Visible = !this.MfaVerified;
+            this.phMfaRecovery.Visible = this.MfaVerified;
+            this.pnlMfa.DefaultButton = this.MfaVerified ? this.cmdMfaContinue.ID : this.cmdMfaVerify.ID;
+            if (this.MfaVerified)
+            {
+                return;
+            }
+
+            this.litMfaInstructions.Text = this.MfaSendFailed
+                ? Localization.GetString("MfaSendFailed", this.LocalResourceFile)
+                : this.mfaController.GetProvider(this.PortalId)?.GetInstructions(this.MfaIsSetup);
+            this.pnlMfaKey.Visible = !string.IsNullOrEmpty(this.MfaSetupKey);
+            this.lblMfaKey.Text = Regex.Replace(this.MfaSetupKey ?? string.Empty, ".{4}(?!$)", "$0 ");
+            this.pnlMfaQrCode.Visible = !string.IsNullOrEmpty(this.MfaSetupUri);
+            if (!this.pnlMfaQrCode.Visible)
+            {
+                return;
+            }
+
+            this.pnlMfaQrCode.Attributes["data-uri"] = this.MfaSetupUri;
+            this.pnlMfaQrCode.Attributes["role"] = "img";
+            this.pnlMfaQrCode.Attributes["aria-label"] = Localization.GetString("MfaQrCode", this.LocalResourceFile);
+
+            this.DependencyProvider.GetRequiredService<IJavaScriptLibraryHelper>().RequestRegistration("qrcode-generator");
+            var script = $"jQuery(function () {{ var box = document.getElementById('{this.pnlMfaQrCode.ClientID}'), qr = qrcode(0, 'M'); qr.addData(box.getAttribute('data-uri')); qr.make(); box.innerHTML = qr.createSvgTag(4); }});";
+            ScriptManager.RegisterStartupScript(this, this.GetType(), "MfaQrCode", script, true);
         }
 
         private string GetLoginPath()
@@ -1188,6 +1382,7 @@ namespace DotNetNuke.Modules.Admin.Authentication
             this.pnlRegister.Visible = showRegister;
             this.pnlAssociate.Visible = showRegister;
             this.pnlDataConsent.Visible = showDataConsent;
+            this.pnlMfa.Visible = this.PageNo == MfaPageNo;
             switch (this.PageNo)
             {
                 case 0:
@@ -1208,9 +1403,12 @@ namespace DotNetNuke.Modules.Admin.Authentication
                     this.ctlDataConsent.UserId = this.UserId;
                     this.ctlDataConsent.DataBind();
                     break;
+                case MfaPageNo:
+                    this.BindMfa();
+                    break;
             }
 
-            if (showProfile && UrlUtils.InPopUp())
+            if ((showProfile || this.PageNo == MfaPageNo) && UrlUtils.InPopUp())
             {
                 ScriptManager.RegisterClientScriptBlock(this, this.GetType(), "ResizePopup", "if(parent.$('#iPopUp').length > 0 && parent.$('#iPopUp').dialog('isOpen')){parent.$('#iPopUp').dialog({width: 950, height: 550}).dialog({position: 'center'});};", true);
             }
@@ -1283,6 +1481,11 @@ namespace DotNetNuke.Modules.Admin.Authentication
         /// <param name="ignoreExpiring">Ignore the situation where the password is expiring (but not yet expired).</param>
         private void ValidateUser(UserInfo objUser, bool ignoreExpiring)
         {
+            if (this.RequireMfa(objUser))
+            {
+                return;
+            }
+
             string strMessage;
             DateTime expiryDate = Null.NullDate;
             bool okToShowPanel = true;

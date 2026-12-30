@@ -1,0 +1,14 @@
+{
+  "name": "dnn-qrcode-generator",
+  "version": "1.0.0",
+  "description": "Packages qrcode-generator as a DNN JavaScript library.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.js"
+  },
+  "dependencies": {
+    "qrcode-generator": "2.0.4"
+  }
+}

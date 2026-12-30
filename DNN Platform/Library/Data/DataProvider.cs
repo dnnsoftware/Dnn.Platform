@@ -4180,6 +4180,64 @@ namespace DotNetNuke.Data
             this.ExecuteNonQuery("AuthCookies_DeleteOld", FixDate(utcExpiredBefore));
         }
 
+        /// <summary>Gets the enrollment of a user for a method of multi-factor authentication.</summary>
+        /// <param name="userId">The user ID.</param>
+        /// <param name="provider">The name of the method.</param>
+        /// <returns>A data reader.</returns>
+        public virtual IDataReader GetUserMfa(int userId, string provider)
+        {
+            return this.ExecuteReader("GetUserMfa", userId, provider);
+        }
+
+        /// <summary>Saves the secret of a user who has not yet completed the setup.</summary>
+        /// <param name="userId">The user ID.</param>
+        /// <param name="provider">The name of the method.</param>
+        /// <param name="secret">The encrypted secret.</param>
+        public virtual void SaveUserMfaSetup(int userId, string provider, string secret)
+        {
+            this.ExecuteNonQuery("SaveUserMfaSetup", userId, provider, secret);
+        }
+
+        /// <summary>Counts an attempt to enter a code.</summary>
+        /// <param name="userId">The user ID.</param>
+        /// <param name="provider">The name of the method.</param>
+        /// <param name="maxFailures">The number of wrong codes after which the user is locked out.</param>
+        /// <param name="lockoutMinutes">The number of minutes the user is locked out.</param>
+        /// <returns><see langword="true"/> if the code may be checked, or <see langword="false"/> if the user is locked out.</returns>
+        public virtual bool AddUserMfaAttempt(int userId, string provider, int maxFailures, int lockoutMinutes)
+        {
+            return this.ExecuteScalar<int>("AddUserMfaAttempt", userId, provider, maxFailures, lockoutMinutes) == 1;
+        }
+
+        /// <summary>Accepts a right code, and completes the setup if that was not yet done.</summary>
+        /// <param name="userId">The user ID.</param>
+        /// <param name="provider">The name of the method.</param>
+        /// <param name="secret">The encrypted secret the code was checked with.</param>
+        /// <param name="codeStamp">The number of the code, which must be higher than that of the last accepted code.</param>
+        /// <param name="recoveryCodeHash">The hash of the new recovery code to complete the setup, otherwise <see langword="null"/>.</param>
+        /// <returns><see langword="true"/> if the code is accepted, or <see langword="false"/> if it was already used.</returns>
+        public virtual bool UseUserMfaCode(int userId, string provider, string secret, long codeStamp, string recoveryCodeHash)
+        {
+            return this.ExecuteScalar<int>("UseUserMfaCode", userId, provider, secret, codeStamp, this.GetNull(recoveryCodeHash)) == 1;
+        }
+
+        /// <summary>Removes the enrollment of a user if the recovery code is right.</summary>
+        /// <param name="userId">The user ID.</param>
+        /// <param name="provider">The name of the method.</param>
+        /// <param name="recoveryCodeHash">The hash of the recovery code.</param>
+        /// <returns><see langword="true"/> if the recovery code is right, otherwise <see langword="false"/>.</returns>
+        public virtual bool UseUserMfaRecoveryCode(int userId, string provider, string recoveryCodeHash)
+        {
+            return this.ExecuteScalar<int>("UseUserMfaRecoveryCode", userId, provider, recoveryCodeHash) == 1;
+        }
+
+        /// <summary>Removes the enrollments of a user for all methods of multi-factor authentication.</summary>
+        /// <param name="userId">The user ID.</param>
+        public virtual void DeleteUserMfa(int userId)
+        {
+            this.ExecuteNonQuery("DeleteUserMfa", userId);
+        }
+
         /// <summary>Sets all tabs of the portal to the specified secure value.</summary>
         /// <param name="portalId">The portal to update.</param>
         /// <param name="secure">True to set all pages to secure, false to set them all to non secure.</param>

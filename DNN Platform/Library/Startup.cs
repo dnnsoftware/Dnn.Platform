@@ -45,6 +45,7 @@ namespace DotNetNuke
     using DotNetNuke.Instrumentation;
     using DotNetNuke.Prompt;
     using DotNetNuke.Security;
+    using DotNetNuke.Security.Mfa;
     using DotNetNuke.Security.Permissions;
     using DotNetNuke.Security.Roles;
     using DotNetNuke.Services.Cryptography;
@@ -199,6 +200,9 @@ namespace DotNetNuke
             services.AddTransient<ModuleInjectionManager>();
             services.AddTransient<PersonalizationController>();
             services.AddTransient<PortalSecurity>();
+            services.AddTransient<IMfaController, MfaController>();
+            services.AddTransient<IMfaProvider, TotpMfaProvider>();
+            services.AddTransient<IMfaProvider, EmailMfaProvider>();
             services.AddTransient<ListController>();
             RegisterModuleInjectionFilters(services);
         }

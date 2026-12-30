@@ -19,6 +19,7 @@ namespace Dnn.AuthServices.Jwt.Components.Common.Controllers
 
     using DotNetNuke.Abstractions.Application;
     using DotNetNuke.Abstractions.Portals;
+    using DotNetNuke.Common;
     using DotNetNuke.Entities.Controllers;
     using DotNetNuke.Entities.Host;
     using DotNetNuke.Entities.Portals;
@@ -26,8 +27,10 @@ namespace Dnn.AuthServices.Jwt.Components.Common.Controllers
     using DotNetNuke.Framework;
     using DotNetNuke.Instrumentation;
     using DotNetNuke.Security.Membership;
+    using DotNetNuke.Security.Mfa;
     using DotNetNuke.Services.Log.EventLog;
     using DotNetNuke.Web.Api;
+    using Microsoft.Extensions.DependencyInjection;
     using Microsoft.Extensions.Logging;
     using Microsoft.IdentityModel.JsonWebTokens;
     using Microsoft.IdentityModel.Tokens;
@@ -202,6 +205,13 @@ namespace Dnn.AuthServices.Jwt.Components.Common.Controllers
                 return EmptyWithError("bad-credentials");
             }
 
+            var mfaResult = CheckMfa(userInfo, portalSettings, loginData);
+            if (mfaResult != null)
+            {
+                Logger.LogTrace("multi-factor authentication: {error}", mfaResult.Error);
+                return mfaResult;
+            }
+
             // save hash values in DB so no one with access can create JWT header from existing data
             var sessionId = NewSessionId;
             var now = DateTime.UtcNow;
@@ -324,6 +334,50 @@ namespace Dnn.AuthServices.Jwt.Components.Common.Controllers
         private static LoginResultData EmptyWithError(string error)
         {
             return new LoginResultData { Error = error, };
+        }
+
+        /// <summary>Checks the code for multi-factor authentication, or asks for one, if the site requires it.</summary>
+        /// <param name="user">The user whose password was accepted.</param>
+        /// <param name="portalSettings">The site.</param>
+        /// <param name="loginData">The login data.</param>
+        /// <returns>The error to return, or <see langword="null"/> if the user can log in.</returns>
+        private static LoginResultData CheckMfa(UserInfo user, IPortalSettings portalSettings, LoginData loginData)
+        {
+            var mfaController = Globals.GetCurrentServiceProvider().GetRequiredService<IMfaController>();
+            var provider = mfaController.GetProvider(portalSettings.PortalId);
+            if (provider == null)
+            {
+                return null;
+            }
+
+            if (!mfaController.IsEnrolled(user.UserID, portalSettings.PortalId))
+            {
+                return MfaSetupRequired(portalSettings);
+            }
+
+            if (string.IsNullOrEmpty(loginData.MfaCode))
+            {
+                var challenge = mfaController.Start(user, portalSettings);
+                return challenge.SendFailed
+                    ? EmptyWithError("mfa-send-failed")
+                    : new LoginResultData { Error = "mfa-required", MfaToken = challenge.Token, MfaInstructions = provider.GetInstructions(false), };
+            }
+
+            return mfaController.Verify(user, portalSettings.PortalId, loginData.MfaToken, loginData.MfaCode).Status switch
+            {
+                MfaVerifyStatus.Verified => null,
+                MfaVerifyStatus.Recovered => MfaSetupRequired(portalSettings),
+                MfaVerifyStatus.LockedOut => EmptyWithError("mfa-locked-out"),
+                _ => EmptyWithError("bad-mfa-code"),
+            };
+        }
+
+        /// <summary>Sends the user to the login page, which shows the setup and the instructions of the provider.</summary>
+        /// <param name="portalSettings">The site.</param>
+        /// <returns>The error with the URL of the login page.</returns>
+        private static LoginResultData MfaSetupRequired(IPortalSettings portalSettings)
+        {
+            return new LoginResultData { Error = "mfa-setup-required", MfaSetupUrl = Globals.LoginURL(string.Empty, false, portalSettings), };
         }
 
         private static string CreateJwtToken(byte[] symmetricKey, string issuer, PersistedToken persistedToken, IEnumerable<string> roles)

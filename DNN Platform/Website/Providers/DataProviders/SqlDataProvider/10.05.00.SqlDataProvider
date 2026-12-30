@@ -7,3 +7,136 @@
 /*****       for {databaseOwner} and {objectQualifier}  *****/
 /*****                                                  *****/
 /************************************************************/
+
+-- Enrollments of users for multi-factor authentication
+IF OBJECT_ID(N'{databaseOwner}[{objectQualifier}UserMfa]', N'U') IS NULL
+CREATE TABLE {databaseOwner}[{objectQualifier}UserMfa](
+    [UserID] INT NOT NULL,
+    [Provider] NVARCHAR(50) NOT NULL,
+    [Secret] NVARCHAR(MAX) NOT NULL,
+    [IsConfirmed] BIT NOT NULL CONSTRAINT [DF_{objectQualifier}UserMfa_IsConfirmed] DEFAULT (0),
+    [RecoveryCodeHash] NVARCHAR(50) NULL,
+    [LastCodeStamp] BIGINT NOT NULL CONSTRAINT [DF_{objectQualifier}UserMfa_LastCodeStamp] DEFAULT (0),
+    [FailedCount] INT NOT NULL CONSTRAINT [DF_{objectQualifier}UserMfa_FailedCount] DEFAULT (0),
+    [LockedUntil] DATETIME NULL, -- in UTC
+    [CreatedOnDate] DATETIME NOT NULL CONSTRAINT [DF_{objectQualifier}UserMfa_CreatedOnDate] DEFAULT (GETDATE()),
+    CONSTRAINT [PK_{objectQualifier}UserMfa] PRIMARY KEY CLUSTERED ([UserID], [Provider]),
+    CONSTRAINT [FK_{objectQualifier}UserMfa_{objectQualifier}Users] FOREIGN KEY ([UserID]) REFERENCES {databaseOwner}[{objectQualifier}Users] ([UserID]) ON DELETE CASCADE)
+GO
+
+IF OBJECT_ID(N'{databaseOwner}[{objectQualifier}GetUserMfa]', N'P') IS NOT NULL
+    DROP PROCEDURE {databaseOwner}[{objectQualifier}GetUserMfa]
+GO
+
+CREATE PROCEDURE {databaseOwner}[{objectQualifier}GetUserMfa]
+    @UserID INT,
+    @Provider NVARCHAR(50)
+AS
+BEGIN
+    SELECT [Secret], [IsConfirmed], [LockedUntil]
+    FROM {databaseOwner}[{objectQualifier}UserMfa]
+    WHERE [UserID] = @UserID AND [Provider] = @Provider
+END
+GO
+
+IF OBJECT_ID(N'{databaseOwner}[{objectQualifier}SaveUserMfaSetup]', N'P') IS NOT NULL
+    DROP PROCEDURE {databaseOwner}[{objectQualifier}SaveUserMfaSetup]
+GO
+
+CREATE PROCEDURE {databaseOwner}[{objectQualifier}SaveUserMfaSetup]
+    @UserID INT,
+    @Provider NVARCHAR(50),
+    @Secret NVARCHAR(MAX)
+AS
+BEGIN
+    -- Keeps the failed attempts, so that starting again does not give more attempts
+    MERGE INTO {databaseOwner}[{objectQualifier}UserMfa] WITH (HOLDLOCK) AS target
+    USING (SELECT @UserID AS [UserID], @Provider AS [Provider]) AS source
+        ON target.[UserID] = source.[UserID] AND target.[Provider] = source.[Provider]
+    WHEN MATCHED AND target.[IsConfirmed] = 0 THEN
+        UPDATE SET [Secret] = @Secret
+    WHEN NOT MATCHED THEN
+        INSERT ([UserID], [Provider], [Secret]) VALUES (@UserID, @Provider, @Secret);
+END
+GO
+
+IF OBJECT_ID(N'{databaseOwner}[{objectQualifier}AddUserMfaAttempt]', N'P') IS NOT NULL
+    DROP PROCEDURE {databaseOwner}[{objectQualifier}AddUserMfaAttempt]
+GO
+
+CREATE PROCEDURE {databaseOwner}[{objectQualifier}AddUserMfaAttempt]
+    @UserID INT,
+    @Provider NVARCHAR(50),
+    @MaxFailures INT,
+    @LockoutMinutes INT
+AS
+BEGIN
+    -- After a lockout the count starts again. A right code resets it
+    UPDATE {databaseOwner}[{objectQualifier}UserMfa]
+    SET [FailedCount] = CASE WHEN [LockedUntil] IS NULL THEN [FailedCount] + 1 ELSE 1 END,
+        [LockedUntil] = CASE
+            WHEN (CASE WHEN [LockedUntil] IS NULL THEN [FailedCount] + 1 ELSE 1 END) >= @MaxFailures THEN DATEADD(MINUTE, @LockoutMinutes, GETUTCDATE())
+        END
+    WHERE [UserID] = @UserID AND [Provider] = @Provider AND ([LockedUntil] IS NULL OR [LockedUntil] <= GETUTCDATE())
+    SELECT @@ROWCOUNT
+END
+GO
+
+IF OBJECT_ID(N'{databaseOwner}[{objectQualifier}UseUserMfaCode]', N'P') IS NOT NULL
+    DROP PROCEDURE {databaseOwner}[{objectQualifier}UseUserMfaCode]
+GO
+
+CREATE PROCEDURE {databaseOwner}[{objectQualifier}UseUserMfaCode]
+    @UserID INT,
+    @Provider NVARCHAR(50),
+    @Secret NVARCHAR(MAX),
+    @CodeStamp BIGINT,
+    @RecoveryCodeHash NVARCHAR(50) -- NULL unless this completes the setup
+AS
+BEGIN
+    UPDATE {databaseOwner}[{objectQualifier}UserMfa]
+    SET [LastCodeStamp] = @CodeStamp,
+        [FailedCount] = 0,
+        [LockedUntil] = NULL,
+        [IsConfirmed] = 1,
+        [RecoveryCodeHash] = ISNULL(@RecoveryCodeHash, [RecoveryCodeHash])
+    WHERE [UserID] = @UserID
+        AND [Provider] = @Provider
+        AND [Secret] = @Secret
+        AND [LastCodeStamp] < @CodeStamp
+        AND [IsConfirmed] = CASE WHEN @RecoveryCodeHash IS NULL THEN 1 ELSE 0 END
+    SELECT @@ROWCOUNT
+END
+GO
+
+IF OBJECT_ID(N'{databaseOwner}[{objectQualifier}UseUserMfaRecoveryCode]', N'P') IS NOT NULL
+    DROP PROCEDURE {databaseOwner}[{objectQualifier}UseUserMfaRecoveryCode]
+GO
+
+CREATE PROCEDURE {databaseOwner}[{objectQualifier}UseUserMfaRecoveryCode]
+    @UserID INT,
+    @Provider NVARCHAR(50),
+    @RecoveryCodeHash NVARCHAR(50)
+AS
+BEGIN
+    DELETE FROM {databaseOwner}[{objectQualifier}UserMfa]
+    WHERE [UserID] = @UserID
+        AND [Provider] = @Provider
+        AND [IsConfirmed] = 1
+        AND [RecoveryCodeHash] = @RecoveryCodeHash COLLATE Latin1_General_BIN
+    SELECT @@ROWCOUNT
+END
+GO
+
+IF OBJECT_ID(N'{databaseOwner}[{objectQualifier}DeleteUserMfa]', N'P') IS NOT NULL
+    DROP PROCEDURE {databaseOwner}[{objectQualifier}DeleteUserMfa]
+GO
+
+CREATE PROCEDURE {databaseOwner}[{objectQualifier}DeleteUserMfa]
+    @UserID INT
+AS
+BEGIN
+    DELETE FROM {databaseOwner}[{objectQualifier}UserMfa]
+    WHERE [UserID] = @UserID
+END
+GO

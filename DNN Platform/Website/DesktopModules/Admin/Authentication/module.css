@@ -233,3 +233,14 @@ a.dnnDisabledAction:link, a.dnnDisabledAction:visited, a.dnnDisabledAction:activ
 	opacity: 0.5;
 	/*IE8*/ -ms-filter:"progid:DXImageTransform.Microsoft.Alpha(Opacity=50)";	
 }
+
+/* Multi-factor authentication */
+.dnnMfaQrCode {
+    margin: 18px 0;
+    text-align: center;
+}
+.dnnMfaCode {
+    font-family: monospace;
+    font-size: 16px;
+    word-break: break-word;
+}

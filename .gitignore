@@ -119,6 +119,7 @@ DNN [Pp]latform/[Pp]roviders/*/[Bb]in/*
 /DotNetNuke.BulkInstall/*/bin/
 
 DNN [Pp]latform/Modules/ResourceManager/**/scripts/*-bundle.*
+DNN [Pp]latform/JavaScript Libraries/qrcode-generator/qrcode.js
 
 # ignore all other language resx files
 *.de-DE.resx

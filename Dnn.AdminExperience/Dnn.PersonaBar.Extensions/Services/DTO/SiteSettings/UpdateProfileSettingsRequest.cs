@@ -16,5 +16,14 @@ namespace Dnn.PersonaBar.SiteSettings.Services.Dto
         public int ProfileDefaultVisibility { get; set; }
 
         public bool ProfileDisplayVisibility { get; set; }
+
+        /// <summary>Gets or sets the name of the MFA method for login, empty for none, or <see langword="null"/> to keep the current value.</summary>
+        public string MfaProvider { get; set; }
+
+        /// <summary>Gets or sets the number of wrong MFA codes before a lockout, or <see langword="null"/> to keep the current value.</summary>
+        public int? MfaMaxFailures { get; set; }
+
+        /// <summary>Gets or sets the duration of an MFA lockout, or <see langword="null"/> to keep the current value.</summary>
+        public int? MfaLockoutMinutes { get; set; }
     }
 }
