@@ -583,6 +583,7 @@ namespace DotNetNuke.Tests.Core.Providers.Folder
         [TestCase("$")]
         [TestCase(",")]
         [TestCase("%")]
+        [TestCase("#")]
         public void GetFileUrl_ReturnsLinkclickUrl_WhenFileUrlContainsInvalidCharactes(string fileNameChar)
         {
             // Arrange
