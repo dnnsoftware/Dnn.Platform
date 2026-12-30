@@ -139,7 +139,7 @@
                         click: $root.changeElementSelectedStatus, css: {'hover': mouseOver() || selected() },
                         style: { paddingLeft: depthInPixels }, attr: {'data-page-id': id}">
             <div class="pageDataContainer" style="display:inline-block; width:1000px !important;" data-bind="css: {'hover': mouseOver() || selected() }">
-                <div class="pagename" data-bind="html: name" />
+                <div class="pagename" data-bind="text: name" />
             </div>
         </div>
         <!-- ko if: children -->
@@ -162,8 +162,8 @@
                 </div>
             </div>
         </td>
-        <td class="title" data-bind="html: Title, click: !TabDeleted ? $root.changeElementSelectedStatus : null, css: {'action-disabled': TabDeleted}"></td>
-        <td class="pagename" data-bind="html: TabName, click: !TabDeleted ? $root.changeElementSelectedStatus : null, css: {'action-disabled': TabDeleted}"></td>
+        <td class="title" data-bind="text: Title, click: !TabDeleted ? $root.changeElementSelectedStatus : null, css: {'action-disabled': TabDeleted}"></td>
+        <td class="pagename" data-bind="text: TabName, click: !TabDeleted ? $root.changeElementSelectedStatus : null, css: {'action-disabled': TabDeleted}"></td>
         <td class="deleteddate" data-bind="css: {'action-disabled': TabDeleted}"><span data-bind="html: LastModifiedOnDate, click: !TabDeleted ? $root.changeElementSelectedStatus : null"></span></td>
         <td class="actions" data-bind="visible:$root.settings.canViewModules && $root.settings.canManageModules">
             <span class="restore" data-bind="attr: { title:  $root.resx.recyclebin_Restore }, click: !TabDeleted ? $root.restoreModule : null, enable: !TabDeleted, clickBubble: false, css: { 'action-disabled': TabDeleted }, visible: mouseOver"></span>
@@ -178,8 +178,8 @@
         <td data-bind="visible:$root.settings.canViewUsers && $root.settings.canManageUsers" class="checkbox">
             <input type="checkbox" class="user-item" data-bind="checked: selected" aria-label="Check" />
         </td>
-        <td class="username" data-bind="html: Username, click: $root.changeElementSelectedStatus"></td>
-        <td class="displayname" data-bind="html: DisplayName, click: $root.changeElementSelectedStatus"></td>
+        <td class="username" data-bind="text: Username, click: $root.changeElementSelectedStatus"></td>
+        <td class="displayname" data-bind="text: DisplayName, click: $root.changeElementSelectedStatus"></td>
         <td class="userdeleteddate" data-bind="click: $root.changeElementSelectedStatus"><span data-bind="html: LastModifiedOnDate"></span></td>
         <td class="actions" data-bind="visible:$root.settings.canViewUsers && $root.settings.canManageUsers">
             <span class="restore" data-bind="attr: { title: $root.resx.recyclebin_Restore }, click: $root.restoreUser, clickBubble: false, visible: mouseOver"></span>

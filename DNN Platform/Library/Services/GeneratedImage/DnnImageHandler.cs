@@ -12,7 +12,6 @@ namespace DotNetNuke.Services.GeneratedImage
     using System.Drawing.Imaging;
     using System.Globalization;
     using System.IO;
-    using System.Linq;
     using System.Reflection;
     using System.Web;
 
@@ -107,14 +106,12 @@ namespace DotNetNuke.Services.GeneratedImage
 
                 try
                 {
-                    var fullFilePath = HttpContext.Current.Server.MapPath(this.defaultImageFile);
-
-                    if (!File.Exists(fullFilePath) || !IsAllowedFilePathImage(this.defaultImageFile))
+                    if (!TryResolveServableFilePath(this.defaultImageFile, out var fullFilePath) || !File.Exists(fullFilePath))
                     {
                         return emptyBmp;
                     }
 
-                    var fi = new System.IO.FileInfo(this.defaultImageFile);
+                    var fi = new System.IO.FileInfo(fullFilePath);
                     this.ContentType = GetImageFormat(fi.Extension);
 
                     using (var stream = new FileStream(fullFilePath, FileMode.Open))
@@ -257,9 +254,7 @@ namespace DotNetNuke.Services.GeneratedImage
                         var filePath = parameters["File"];
                         if (!string.IsNullOrEmpty(filePath))
                         {
-                            filePath = filePath.Trim();
-                            var fullFilePath = HttpContext.Current.Server.MapPath(filePath);
-                            if (!File.Exists(fullFilePath) || !IsAllowedFilePathImage(filePath))
+                            if (!TryResolveServableFilePath(filePath, out var fullFilePath) || !File.Exists(fullFilePath))
                             {
                                 return this.GetEmptyImageInfo();
                             }
@@ -486,29 +481,10 @@ namespace DotNetNuke.Services.GeneratedImage
             }
         }
 
-        private static bool IsAllowedFilePathImage(string filePath)
+        private static bool TryResolveServableFilePath(string requestedPath, out string physicalPath)
         {
-            var normalizeFilePath = NormalizeFilePath(filePath.Trim());
-
-            // Resources file cannot be served
-            if (filePath.EndsWith(".resources", StringComparison.OrdinalIgnoreCase))
-            {
-                return false;
-            }
-
-            // File outside the white list cannot be served
-            return AllowListFolderPaths.Any(s => normalizeFilePath.StartsWith(s, StringComparison.InvariantCultureIgnoreCase));
-        }
-
-        private static string NormalizeFilePath(string filePath)
-        {
-            var normalizeFilePath = filePath.Replace(@"\", "/");
-            if (!normalizeFilePath.StartsWith("/", StringComparison.Ordinal))
-            {
-                normalizeFilePath = "/" + normalizeFilePath;
-            }
-
-            return normalizeFilePath;
+            var validator = new ImageFilePathValidator(HttpContext.Current.Server.MapPath, AllowListFolderPaths);
+            return validator.TryResolvePath(requestedPath, out physicalPath);
         }
 
         private static int ParseDimension(string value)

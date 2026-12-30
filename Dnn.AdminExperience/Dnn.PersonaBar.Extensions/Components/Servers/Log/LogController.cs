@@ -4,31 +4,44 @@
 
 namespace Dnn.PersonaBar.Servers.Components.Log
 {
-    using System.Collections;
     using System.Collections.Generic;
-    using System.Diagnostics.CodeAnalysis;
     using System.IO;
     using System.Linq;
 
-    using DotNetNuke.Common;
+    using DotNetNuke.Abstractions.Application;
     using DotNetNuke.Data;
-    using DotNetNuke.Framework.Providers;
     using DotNetNuke.Services.FileSystem;
 
-    public class LogController
+    /// <inheritdoc cref="ILogController"/>
+    public class LogController : ILogController
     {
-        [SuppressMessage("Microsoft.Performance", "CA1822:MarkMembersAsStatic", Justification = "Breaking change")]
+        private readonly IApplicationStatusInfo applicationStatusInfo;
+        private readonly DataProvider dataProvider;
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="LogController"/> class.
+        /// </summary>
+        /// <param name="applicationStatusInfo">The application status information.</param>
+        /// <param name="dataProvider">The data provider.</param>
+        public LogController(
+            IApplicationStatusInfo applicationStatusInfo,
+            DataProvider dataProvider)
+        {
+            this.applicationStatusInfo = applicationStatusInfo;
+            this.dataProvider = dataProvider;
+        }
+
+        /// <inheritdoc/>
         public List<LogFile> GetLogFilesList()
         {
-            var logPath = Globals.ApplicationMapPath + @"\portals\_default\logs";
+            var logPath = $@"{this.applicationStatusInfo.ApplicationMapPath}\portals\_default\logs";
             return GetLogList(logPath, "*.resources");
         }
 
-        [SuppressMessage("Microsoft.Performance", "CA1822:MarkMembersAsStatic", Justification = "Breaking change")]
+        /// <inheritdoc/>
         public List<LogFile> GetUpgradeLogList()
         {
-            var objProviderConfiguration = ProviderConfiguration.GetProviderConfiguration("data");
-            var strProviderPath = DataProvider.Instance().GetProviderPath();
+            var strProviderPath = this.dataProvider.GetProviderPath();
             return GetLogList(strProviderPath, "*.log.resources");
         }
 
@@ -42,6 +55,7 @@ namespace Dnn.PersonaBar.Servers.Components.Log
                     Name = file.Name,
                     LastWriteTimeUtc = file.LastWriteTimeUtc,
                     Size = string.Format(fileSizeFormatProvider, "{0:fs}", file.Length),
+                    SizeInBytes = file.Length,
                 })
                 .ToList();
         }

@@ -15,6 +15,7 @@ using System.Web.Http;
 using DotNetNuke.Abstractions.Application;
 using DotNetNuke.Common;
 using DotNetNuke.Common.Extensions;
+using DotNetNuke.Common.Utilities;
 using DotNetNuke.Entities.Modules;
 using DotNetNuke.Entities.Portals;
 using DotNetNuke.Entities.Users;
@@ -26,6 +27,7 @@ using DotNetNuke.Services.FileSystem;
 using DotNetNuke.Services.Localization;
 using DotNetNuke.Services.Social.Messaging;
 using DotNetNuke.Services.Social.Messaging.Internal;
+using DotNetNuke.Services.Social.Messaging.Internal.Views;
 using DotNetNuke.Services.Social.Notifications;
 using DotNetNuke.Web.Api;
 
@@ -81,6 +83,7 @@ public class MessagingServiceController(IPortalController portalController, IApp
             messageBoxView.TotalNewThreads = InternalMessagingController.Instance.CountUnreadMessages(this.UserInfo.UserID, portalId);
             messageBoxView.TotalConversations = InternalMessagingController.Instance.CountConversations(this.UserInfo.UserID, portalId);
 
+            FormatMessageBoxBodies(messageBoxView);
             return this.Request.CreateResponse(HttpStatusCode.OK, messageBoxView);
         }
         catch (Exception ex)
@@ -104,6 +107,7 @@ public class MessagingServiceController(IPortalController portalController, IApp
             messageBoxView.TotalNewThreads = InternalMessagingController.Instance.CountUnreadMessages(this.UserInfo.UserID, portalId);
             messageBoxView.TotalConversations = InternalMessagingController.Instance.CountSentConversations(this.UserInfo.UserID, portalId);
 
+            FormatMessageBoxBodies(messageBoxView);
             return this.Request.CreateResponse(HttpStatusCode.OK, messageBoxView);
         }
         catch (Exception ex)
@@ -127,6 +131,7 @@ public class MessagingServiceController(IPortalController portalController, IApp
             messageBoxView.TotalNewThreads = InternalMessagingController.Instance.CountUnreadMessages(this.UserInfo.UserID, portalId);
             messageBoxView.TotalConversations = InternalMessagingController.Instance.CountArchivedConversations(this.UserInfo.UserID, portalId);
 
+            FormatMessageBoxBodies(messageBoxView);
             return this.Request.CreateResponse(HttpStatusCode.OK, messageBoxView);
         }
         catch (Exception ex)
@@ -152,6 +157,14 @@ public class MessagingServiceController(IPortalController portalController, IApp
             messageThreadsView.TotalNewThreads = InternalMessagingController.Instance.CountUnreadMessages(this.UserInfo.UserID, portalId);
             messageThreadsView.TotalThreads = InternalMessagingController.Instance.CountMessagesByConversation(conversationId);
             messageThreadsView.TotalArchivedThreads = InternalMessagingController.Instance.CountArchivedMessagesByConversation(conversationId);
+
+            if (messageThreadsView.Conversations != null)
+            {
+                foreach (var thread in messageThreadsView.Conversations)
+                {
+                    thread.Conversation.Body = FormatMessageBody(thread.Conversation.Body, hasFormattedLineBreaks: true);
+                }
+            }
 
             return this.Request.CreateResponse(HttpStatusCode.OK, messageThreadsView);
         }
@@ -468,6 +481,28 @@ public class MessagingServiceController(IPortalController portalController, IApp
         }
     }
 
+    private static void FormatMessageBoxBodies(MessageBoxView messageBox)
+    {
+        if (messageBox.Conversations != null)
+        {
+            foreach (var conversation in messageBox.Conversations)
+            {
+                conversation.Body = FormatMessageBody(conversation.Body, hasFormattedLineBreaks: true);
+            }
+        }
+    }
+
+    private static string FormatMessageBody(string body, bool hasFormattedLineBreaks)
+    {
+        // Undo read-model line breaks before decoding so an encoded literal <br /> remains text.
+        if (hasFormattedLineBreaks)
+        {
+            body = body?.Replace("<br />", "\n");
+        }
+
+        return HtmlUtils.ConvertToHtml(WebUtility.HtmlEncode(WebUtility.HtmlDecode(body)));
+    }
+
     private static dynamic ToExpandoObject(Message message)
     {
         dynamic messageObj = new ExpandoObject();
@@ -479,7 +514,7 @@ public class MessagingServiceController(IPortalController portalController, IApp
         messageObj.From = message.From;
         messageObj.To = message.To;
         messageObj.Subject = message.Subject;
-        messageObj.Body = message.Body;
+        messageObj.Body = FormatMessageBody(message.Body, hasFormattedLineBreaks: false);
         messageObj.DisplayDate = message.DisplayDate;
         messageObj.ReplyAllAllowed = message.ReplyAllAllowed;
 

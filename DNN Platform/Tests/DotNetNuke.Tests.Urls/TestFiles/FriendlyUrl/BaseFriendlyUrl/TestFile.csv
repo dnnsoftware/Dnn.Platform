@@ -6,3 +6,5 @@ Terms,					http://,	Home,			&ctl=Terms,				http://{alias}/Home/tabid/{tabId}/ctl
 Login,					http://,	About Us,		&ctl=Login,				http://{alias}/AboutUs/tabid/{tabId}/ctl/Login/{defaultPage}
 Edit Page Home,			http://,	Home,			&ctl=Edit&mid=100,		http://{alias}/Home/tabid/{tabId}/ctl/Edit/mid/100/{defaultPage}
 Edit Page About Us,		http://,	About Us,		&ctl=Edit&mid=200,		http://{alias}/AboutUs/tabid/{tabId}/ctl/Edit/mid/200/{defaultPage}
+Filter Raw Payload,		http://,	Home,			&filter="><svg/onload=alert(1)>,	http://{alias}/Home/tabid/{tabId}/{defaultPage}?filter=%22%3e%3csvg%2fonload%3dalert(1)%3e
+Filter PreEncoded Payload,	http://,	Home,			&filter=%22%3E%3Csvg%2Fonload%3Dalert(1)%3E,	http://{alias}/Home/tabid/{tabId}/{defaultPage}?filter=%22%3e%3csvg%2fonload%3dalert(1)%3e

@@ -10,39 +10,63 @@ namespace DotNetNuke.UI.WebControls
     using System.Globalization;
     using System.IO;
     using System.Text;
+    using System.Web;
     using System.Web.UI;
     using System.Web.UI.WebControls;
 
     using DotNetNuke.Common.Internal;
     using DotNetNuke.Services.Localization;
 
+    /// <summary>
+    /// A paging control for DNN lists that need to display paging.
+    /// </summary>
     [ToolboxData("<{0}:PagingControl runat=server></{0}:PagingControl>")]
     public class PagingControl : WebControl, IPostBackEventHandler
     {
+        /// <summary>
+        /// Gets or sets the page numbers.
+        /// </summary>
+        // ReSharper disable once InconsistentNaming
         [SuppressMessage("StyleCop.CSharp.NamingRules", "SA1306:FieldNamesMustBeginWithLowerCaseLetter", Justification = "Breaking Change")]
         [SuppressMessage("StyleCop.CSharp.MaintainabilityRules", "SA1401:FieldsMustBePrivate", Justification = "Breaking change")]
         [SuppressMessage("Microsoft.Design", "CA1051:DoNotDeclareVisibleInstanceFields", Justification = "Breaking change")]
-
-        // ReSharper disable once InconsistentNaming
         protected Repeater PageNumbers;
 
+        /// <summary>
+        /// Gets or sets the call to display links.
+        /// </summary>
         [SuppressMessage("StyleCop.CSharp.MaintainabilityRules", "SA1401:FieldsMustBePrivate", Justification = "Breaking change")]
         [SuppressMessage("Microsoft.Design", "CA1051:DoNotDeclareVisibleInstanceFields", Justification = "Breaking change")]
         protected TableCell cellDisplayLinks;
+
+        /// <summary>
+        /// Gets or sets the cell to display the status.
+        /// </summary>
         [SuppressMessage("StyleCop.CSharp.MaintainabilityRules", "SA1401:FieldsMustBePrivate", Justification = "Breaking change")]
         [SuppressMessage("Microsoft.Design", "CA1051:DoNotDeclareVisibleInstanceFields", Justification = "Breaking change")]
         protected TableCell cellDisplayStatus;
+
+        /// <summary>
+        /// Gets or sets the table that displays the page numbers.
+        /// </summary>
         [SuppressMessage("StyleCop.CSharp.MaintainabilityRules", "SA1401:FieldsMustBePrivate", Justification = "Breaking change")]
         [SuppressMessage("Microsoft.Design", "CA1051:DoNotDeclareVisibleInstanceFields", Justification = "Breaking change")]
         protected Table tablePageNumbers;
+
         private int totalPages = -1;
         private string cssClassLinkActive;
         private string cssClassLinkInactive;
         private string cssClassPagingStatus;
         private PagingControlMode mode = PagingControlMode.URL;
 
+        /// <summary>
+        /// Represents an event for when the page changed.
+        /// </summary>
         public event EventHandler PageChanged;
 
+        /// <summary>
+        /// Gets or sets the css class to apply to an active link.
+        /// </summary>
         [Bindable(true)]
         [Category("Behavior")]
         [DefaultValue("")]
@@ -59,6 +83,9 @@ namespace DotNetNuke.UI.WebControls
             }
         }
 
+        /// <summary>
+        /// Gets or sets the css class to apply to an inactive link.
+        /// </summary>
         [Bindable(true)]
         [Category("Behavior")]
         [DefaultValue("")]
@@ -75,6 +102,9 @@ namespace DotNetNuke.UI.WebControls
             }
         }
 
+        /// <summary>
+        /// Gets or sets the css class to apply to the paging status.
+        /// </summary>
         [Bindable(true)]
         [Category("Behavior")]
         [DefaultValue("")]
@@ -91,11 +121,17 @@ namespace DotNetNuke.UI.WebControls
             }
         }
 
+        /// <summary>
+        /// Gets or sets the page number of the current page.
+        /// </summary>
         [Bindable(true)]
         [Category("Behavior")]
         [DefaultValue("1")]
         public int CurrentPage { get; set; }
 
+        /// <summary>
+        /// Gets or sets the paging mode to use.
+        /// </summary>
         public PagingControlMode Mode
         {
             get
@@ -109,21 +145,33 @@ namespace DotNetNuke.UI.WebControls
             }
         }
 
+        /// <summary>
+        /// Gets or sets the page size.
+        /// </summary>
         [Bindable(true)]
         [Category("Behavior")]
         [DefaultValue("10")]
         public int PageSize { get; set; }
 
+        /// <summary>
+        /// Gets or sets the querystring parameters.
+        /// </summary>
         [Bindable(true)]
         [Category("Behavior")]
         [DefaultValue("")]
         public string QuerystringParams { get; set; }
 
+        /// <summary>
+        /// Gets or sets the tab (page) ID.
+        /// </summary>
         [Bindable(true)]
         [Category("Behavior")]
         [DefaultValue("-1")]
         public int TabID { get; set; }
 
+        /// <summary>
+        /// Gets or sets the total number of records to page.
+        /// </summary>
         [Bindable(true)]
         [Category("Behavior")]
         [DefaultValue("0")]
@@ -143,8 +191,6 @@ namespace DotNetNuke.UI.WebControls
             this.cellDisplayStatus = new TableCell();
             this.cellDisplayLinks = new TableCell();
 
-            ////cellDisplayStatus.CssClass = "Normal";
-            ////cellDisplayLinks.CssClass = "Normal";
             this.tablePageNumbers.CssClass = string.IsNullOrEmpty(this.CssClass) ? "PagingTable" : this.CssClass;
             var intRowIndex = this.tablePageNumbers.Rows.Add(new TableRow());
             this.PageNumbers = new Repeater();
@@ -153,10 +199,8 @@ namespace DotNetNuke.UI.WebControls
             this.BindPageNumbers(this.TotalRecords, this.PageSize);
             this.cellDisplayStatus.HorizontalAlign = HorizontalAlign.Left;
 
-            ////cellDisplayStatus.Width = new Unit("50%");
             this.cellDisplayLinks.HorizontalAlign = HorizontalAlign.Right;
 
-            ////cellDisplayLinks.Width = new Unit("50%");
             var intTotalPages = this.totalPages;
             if (intTotalPages == 0)
             {
@@ -170,6 +214,10 @@ namespace DotNetNuke.UI.WebControls
             this.tablePageNumbers.Rows[intRowIndex].Cells.Add(this.cellDisplayLinks);
         }
 
+        /// <summary>
+        /// Fires when tha page has changed.
+        /// </summary>
+        /// <param name="e">The event arguments.</param>
         protected void OnPageChanged(EventArgs e)
         {
             this.PageChanged?.Invoke(this, e);
@@ -290,20 +338,22 @@ namespace DotNetNuke.UI.WebControls
             }
 
             var url = this.CreateUrl(pageNum.ToString(CultureInfo.InvariantCulture));
+            var encodedUrl = HttpUtility.HtmlAttributeEncode(url);
             return this.CSSClassLinkActive.Trim().Length > 0
-                       ? $"<a href=\"{url}\" class=\"{this.CSSClassLinkActive}\">{pageNum}</a>"
-                       : $"<a href=\"{url}\">{pageNum}</a>";
+                       ? $"<a href=\"{encodedUrl}\" class=\"{this.CSSClassLinkActive}\">{pageNum}</a>"
+                       : $"<a href=\"{encodedUrl}\">{pageNum}</a>";
         }
 
         /// <summary>GetPreviousLink returns the link for the Previous page for paging.</summary>
         private string GetPreviousLink()
         {
             var url = this.CreateUrl((this.CurrentPage - 1).ToString(CultureInfo.InvariantCulture));
+            var encodedUrl = HttpUtility.HtmlAttributeEncode(url);
             var previousText = Localization.GetString("Previous", Localization.SharedResourceFile);
             return this.CurrentPage > 1 && this.totalPages > 0
                        ? (this.CSSClassLinkActive.Trim().Length > 0
-                              ? $"<a href=\"{url}\" class=\"{this.CSSClassLinkActive}\">{previousText}</a>"
-                              : $"<a href=\"{url}\">{previousText}</a>")
+                              ? $"<a href=\"{encodedUrl}\" class=\"{this.CSSClassLinkActive}\">{previousText}</a>"
+                              : $"<a href=\"{encodedUrl}\">{previousText}</a>")
                        : (this.CSSClassLinkInactive.Trim().Length > 0
                               ? $"<span class=\"{this.CSSClassLinkInactive}\">{previousText}</span>"
                               : $"<span>{previousText}</span>");
@@ -313,11 +363,12 @@ namespace DotNetNuke.UI.WebControls
         private string GetNextLink()
         {
             var url = this.CreateUrl((this.CurrentPage + 1).ToString(CultureInfo.InvariantCulture));
+            var encodedUrl = HttpUtility.HtmlAttributeEncode(url);
             var nextText = Localization.GetString("Next", Localization.SharedResourceFile);
             return this.CurrentPage != this.totalPages && this.totalPages > 0
                        ? (this.CSSClassLinkActive.Trim().Length > 0
-                              ? $"<a href=\"{url}\" class=\"{this.CSSClassLinkActive}\">{nextText}</a>"
-                              : $"<a href=\"{url}\">{nextText}</a>")
+                              ? $"<a href=\"{encodedUrl}\" class=\"{this.CSSClassLinkActive}\">{nextText}</a>"
+                              : $"<a href=\"{encodedUrl}\">{nextText}</a>")
                        : (this.CSSClassLinkInactive.Trim().Length > 0
                               ? $"<span class=\"{this.CSSClassLinkInactive}\">{nextText}</span>"
                               : $"<span>{nextText}</span>");
@@ -330,9 +381,10 @@ namespace DotNetNuke.UI.WebControls
             if (this.CurrentPage > 1 && this.totalPages > 0)
             {
                 var url = this.CreateUrl("1");
+                var encodedUrl = HttpUtility.HtmlAttributeEncode(url);
                 return this.CSSClassLinkActive.Trim().Length > 0
-                           ? $"<a href=\"{url}\" class=\"{this.CSSClassLinkActive}\">{firstText}</a>"
-                           : $"<a href=\"{url}\">{firstText}</a>";
+                           ? $"<a href=\"{encodedUrl}\" class=\"{this.CSSClassLinkActive}\">{firstText}</a>"
+                           : $"<a href=\"{encodedUrl}\">{firstText}</a>";
             }
 
             return this.CSSClassLinkInactive.Trim().Length > 0
@@ -347,9 +399,10 @@ namespace DotNetNuke.UI.WebControls
             if (this.CurrentPage != this.totalPages && this.totalPages > 0)
             {
                 var url = this.CreateUrl(this.totalPages.ToString(CultureInfo.InvariantCulture));
+                var encodedUrl = HttpUtility.HtmlAttributeEncode(url);
                 return this.CSSClassLinkActive.Trim().Length > 0
-                           ? $"<a href=\"{url}\" class=\"{this.CSSClassLinkActive}\">{lastText}</a>"
-                           : $"<a href=\"{url}\">{lastText}</a>";
+                           ? $"<a href=\"{encodedUrl}\" class=\"{this.CSSClassLinkActive}\">{lastText}</a>"
+                           : $"<a href=\"{encodedUrl}\">{lastText}</a>";
             }
 
             return this.CSSClassLinkInactive.Trim().Length > 0
@@ -357,6 +410,9 @@ namespace DotNetNuke.UI.WebControls
                        : $"<span>{lastText}</span>";
         }
 
+        /// <summary>
+        /// Represents a template for the page number link.
+        /// </summary>
         public class PageNumberLinkTemplate : ITemplate
         {
             private readonly PagingControl pagingControl;

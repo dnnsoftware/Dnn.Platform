@@ -59,9 +59,10 @@ Namespace DotNetNuke.UI.Utilities
                 Case TransportTypeCode.IFRAMEPost
                     Dim strContextID As String = m_objPage.Request.Form("ctx")                    'if context passed in then we are using IFRAME Implementation
                     If IsNumeric(strContextID) Then
-                        m_objPage.Response.Write("<html><head></head><body onload=""window.parent.dnn.xmlhttp.requests['" & strContextID & "'].complete(window.parent.dnn.dom.getById('txt', document).value);""><form>")
+                        Dim strOnLoad As String = "window.parent.dnn.xmlhttp.requests['" & HttpUtility.JavaScriptStringEncode(strContextID) & "'].complete(window.parent.dnn.dom.getById('txt', document).value);"
+                        m_objPage.Response.Write("<html><head></head><body onload=""" & HttpUtility.HtmlAttributeEncode(strOnLoad) & """><form>")
                         m_objPage.Response.Write("<input type=""hidden"" id=""" & ClientAPI.SCRIPT_CALLBACKSTATUSID & """ value=""" & CInt(Me.StatusCode).ToString(CultureInfo.InvariantCulture) & """>")
-                        m_objPage.Response.Write("<input type=""hidden"" id=""" & ClientAPI.SCRIPT_CALLBACKSTATUSDESCID & """ value=""" & Me.StatusDesc & """>")
+                        m_objPage.Response.Write("<input type=""hidden"" id=""" & ClientAPI.SCRIPT_CALLBACKSTATUSDESCID & """ value=""" & HttpUtility.HtmlAttributeEncode(Me.StatusDesc) & """>")
                         m_objPage.Response.Write("<textarea id=""txt"">")
                         m_objPage.Response.Write(HttpUtility.HtmlEncode(MSAJAX.Serialize(New With {.d = Response})))
                         m_objPage.Response.Write("</textarea></body></html>")

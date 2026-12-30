@@ -147,6 +147,7 @@ class BasicSettingsPanelBody extends Component {
                         <SingleLineInput
                             value={state.basicLoginSettings.userRequestIPHeader}
                             onChange={this.onSettingChange.bind(this, "userRequestIPHeader") }
+                            enabled={util.settings.isHost}
                         />
                     </InputGroup>
                     <InputGroup>

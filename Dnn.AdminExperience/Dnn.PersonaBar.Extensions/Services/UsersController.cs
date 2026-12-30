@@ -655,21 +655,116 @@ namespace Dnn.PersonaBar.Users.Services
             }
         }
 
-        // User profile is not implemented currently
-        //        [HttpGet]
-        //        public HttpResponseMessage GetProfileDefinitions()
-        //        {
-        //            var profileDefinitions = ProfileController.GetPropertyDefinitionsByPortal(PortalId)
-        //                .Cast<ProfilePropertyDefinition>().Select(d => new ProfileDefinitionDto(d));
-        //
-        //            return Request.CreateResponse(HttpStatusCode.OK, profileDefinitions);
-        //        }
-        //
-        //        [HttpGet]
-        //        public HttpResponseMessage GetUserProfile(int userId)
-        //        {
-        //            return Request.CreateResponse(HttpStatusCode.OK, new {Success = true});
-        //        }
+        [HttpGet]
+        [RequireHost]
+        public HttpResponseMessage GetSuggestPortals(int userId, string keyword, int count)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(keyword))
+                {
+                    return this.Request.CreateResponse(HttpStatusCode.OK, new List<UserPortalDto>());
+                }
+
+                var user = Components.UsersController.GetUser(userId, this.PortalSettings, this.UserInfo, out var response);
+                if (user == null)
+                {
+                    return this.Request.CreateErrorResponse(response.Key, response.Value);
+                }
+
+                var existingPortalIds = Components.UsersController.Instance.GetUserPortals(userId, string.Empty, out _, -1, -1)
+                    .Select(p => p.PortalId)
+                    .ToList();
+
+                var matchedPortals = PortalController.Instance.GetPortals()
+                    .Cast<PortalInfo>()
+                    .Where(p => !existingPortalIds.Contains(p.PortalID)
+                        && p.PortalName.ToUpperInvariant().Contains(keyword.ToUpperInvariant()))
+                    .Take(count)
+                    .Select(p => UserPortalDto.FromPortalInfo(userId, p))
+                    .ToList();
+
+                return this.Request.CreateResponse(HttpStatusCode.OK, matchedPortals);
+            }
+            catch (Exception ex)
+            {
+                Logger.UsersControllerGetSuggestPortalsException(ex);
+                return this.Request.CreateErrorResponse(HttpStatusCode.InternalServerError, ex.Message);
+            }
+        }
+
+        [HttpGet]
+        [RequireHost]
+        public HttpResponseMessage GetUserPortals(string keyword, int userId, int pageIndex, int pageSize)
+        {
+            try
+            {
+                var user = Components.UsersController.GetUser(userId, this.PortalSettings, this.UserInfo, out var response);
+                if (user == null)
+                {
+                    return this.Request.CreateErrorResponse(response.Key, response.Value);
+                }
+
+                var userPortals = Components.UsersController.Instance.GetUserPortals(userId, keyword, out var totalPortals, pageIndex, pageSize);
+
+                return this.Request.CreateResponse(HttpStatusCode.OK, new { UserPortals = userPortals, TotalRecords = totalPortals });
+            }
+            catch (Exception ex)
+            {
+                Logger.UsersControllerGetUserPortalsException(ex);
+                return this.Request.CreateErrorResponse(HttpStatusCode.InternalServerError, ex.Message);
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [RequireHost]
+        public HttpResponseMessage SaveUserPortal(UserPortalDto userPortalDto)
+        {
+            try
+            {
+                Validate(userPortalDto);
+                var user = Components.UsersController.GetUser(userPortalDto.UserId, this.PortalSettings, this.UserInfo, out var response);
+                if (user == null)
+                {
+                    return this.Request.CreateErrorResponse(response.Key, response.Value);
+                }
+
+                var result = Components.UsersController.Instance.AddUserToPortal(userPortalDto.UserId, userPortalDto.PortalId);
+
+                return this.Request.CreateResponse(HttpStatusCode.OK, result);
+            }
+            catch (Exception ex)
+            {
+                Logger.UsersControllerSaveUserPortalException(ex);
+                return this.Request.CreateErrorResponse(HttpStatusCode.InternalServerError, ex.Message);
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [RequireHost]
+        public HttpResponseMessage RemoveUserPortal(UserPortalDto userPortalDto)
+        {
+            try
+            {
+                Validate(userPortalDto);
+                var user = Components.UsersController.GetUser(userPortalDto.UserId, this.PortalSettings, this.UserInfo, out var response);
+                if (user == null)
+                {
+                    return this.Request.CreateErrorResponse(response.Key, response.Value);
+                }
+
+                Components.UsersController.Instance.RemoveUserFromPortal(userPortalDto.UserId, userPortalDto.PortalId);
+
+                return this.Request.CreateResponse(HttpStatusCode.OK, new { Success = true, });
+            }
+            catch (Exception ex)
+            {
+                Logger.UsersControllerRemoveUserPortalException(ex);
+                return this.Request.CreateErrorResponse(HttpStatusCode.InternalServerError, ex.Message);
+            }
+        }
 
         /// <summary>Return Password security options from server.</summary>
         /// <returns>MembershipPasswordSettings.</returns>
@@ -694,6 +789,12 @@ namespace Dnn.PersonaBar.Users.Services
         {
             Requires.NotNegative("UserId", userRoleDto.UserId);
             Requires.NotNegative("RoleId", userRoleDto.RoleId);
+        }
+
+        private static void Validate(UserPortalDto userPortalDto)
+        {
+            Requires.NotNegative("UserId", userPortalDto.UserId);
+            Requires.NotNegative("PortalId", userPortalDto.PortalId);
         }
 
         private static void Validate(UserBasicDto userBasicDto)

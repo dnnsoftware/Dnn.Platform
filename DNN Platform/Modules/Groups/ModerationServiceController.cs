@@ -181,6 +181,11 @@ namespace DotNetNuke.Modules.Groups
                 if (this.UserInfo.UserID >= 0 && postData.RoleId > -1)
                 {
                     this.roleInfo = RoleController.Instance.GetRoleById(this.PortalSettings.PortalId, postData.RoleId);
+                    if (this.roleInfo == null || this.roleInfo.SecurityMode != SecurityMode.SocialGroup)
+                    {
+                        return this.Request.CreateErrorResponse(HttpStatusCode.BadRequest, "The requested role is not a social group.");
+                    }
+
                     if (this.roleInfo != null)
                     {
                         var requireApproval = false;

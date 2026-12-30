@@ -1,6 +1,6 @@
 {
   "name": "site-settings",
-  "version": "10.4.0",
+  "version": "10.5.0",
   "private": true,
   "scripts": {
     "test": "jest",
@@ -12,7 +12,7 @@
   },
   "devDependencies": {
     "@babel/preset-env": "^7.29.7",
-    "@dnnsoftware/dnn-react-common": "10.4.0",
+    "@dnnsoftware/dnn-react-common": "10.5.0",
     "@rsbuild/core": "^2.2.12",
     "@rsbuild/plugin-less": "^2.0.1",
     "@rsbuild/plugin-react": "^2.1.1",

@@ -8,11 +8,12 @@ import CreateUserBox from "../CreateUserBox";
 import UserSettings from "./UserSettings";
 import EditProfile from "./EditProfile";
 import UsersRoles from "./UsersRoles";
+import UsersPortals from "./UsersPortals";
 import styles from "./style.module.less";
 import {sort} from "../../helpers";
 import Localization from "localization";
 import ColumnSizes from "./columnSizes";
-import {canManageRoles, canManageProfile, canViewSettings, canAddUser} from "../permissionHelpers.js";
+import {canManageRoles, canManagePortals, canManageProfile, canViewSettings, canAddUser} from "../permissionHelpers.js";
 import { GridCell } from "@dnnsoftware/dnn-react-common";
 
 class UserTable extends Component {
@@ -69,6 +70,14 @@ class UserTable extends Component {
             children = children.concat([{
                 index: 5,
                 content: <UsersRoles key={`usersroles-${user.userId}`} userDetails={user} />
+            }]);
+        }
+
+        if (canManagePortals(this.props.appSettings.applicationSettings.settings, user))
+        {
+            children = children.concat([{
+                index: 7,
+                content: <UsersPortals key={`usersportals-${user.userId}`} userDetails={user} />
             }]);
         }
 

@@ -1,4 +1,4 @@
-﻿// Licensed to the .NET Foundation under one or more agreements.
+// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for more information
 
@@ -82,5 +82,8 @@ namespace DotNetNuke.Website
 
         [LoggerMessage(EventId = 1_001_100, Level = LogLevel.Error, Message = "WIZARD ERROR:")]
         public static partial void InstallWizardError(this ILogger logger, Exception exception);
+
+        [LoggerMessage(EventId = 1_001_200, Level = LogLevel.Warning, Message = "Invalid email validation expression, falling back to the default expression.")]
+        public static partial void SendPasswordInvalidEmailValidator(this ILogger logger, Exception exception);
     }
 }

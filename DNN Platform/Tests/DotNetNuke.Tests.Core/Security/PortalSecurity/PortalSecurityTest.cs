@@ -138,6 +138,38 @@ namespace DotNetNuke.Tests.Core.Security.PortalSecurity
             Assert.That(expectedOutput, Is.EqualTo(filterOutput));
         }
 
+        [TestCase("<img src=x\nonerror=\"void 0\">")]
+        [TestCase("<img src=x\tonerror=\"void 0\">")]
+        [TestCase("<img src=x\r\nonerror=\"void 0\">")]
+        public void InputFilter_Removes_Event_Handlers_After_Whitespace(string html)
+        {
+            // Arrange
+            var portalSecurity = this.CreatePortalSecurity();
+
+            // Act
+            var filtered = portalSecurity.InputFilter(html, PortalSecurity.FilterFlag.NoScripting);
+
+            // Assert
+            Assert.That(filtered, Does.Not.Contain("onerror"));
+            Assert.That(portalSecurity.ValidateInput(html, PortalSecurity.FilterFlag.NoScripting), Is.False);
+        }
+
+        [TestCase("eval*(\"xss\")")]
+        [TestCase("alert (\"xss\")")]
+        [TestCase("alert&nbsp;(\"xss\")")]
+        public void InputFilter_Removes_Script_Function_Calls(string html)
+        {
+            // Arrange
+            var portalSecurity = this.CreatePortalSecurity();
+
+            // Act
+            var filtered = portalSecurity.InputFilter(html, PortalSecurity.FilterFlag.NoScripting);
+
+            // Assert
+            Assert.That(filtered, Is.Not.EqualTo(html));
+            Assert.That(portalSecurity.ValidateInput(html, PortalSecurity.FilterFlag.NoScripting), Is.False);
+        }
+
         [Test]
         public void EncryptString_RoundTrips_ViaDecryptString_WithCoreCryptographyProvider()
         {

@@ -19,6 +19,9 @@ namespace DotNetNuke.Entities.Urls
     using DotNetNuke.Entities.Portals;
     using DotNetNuke.Entities.Tabs;
 
+    /// <summary>
+    /// An advanced friendly url provider.
+    /// </summary>
     public class AdvancedFriendlyUrlProvider : FriendlyUrlProviderBase
     {
         private const string CodePattern = @"(?:\&|\?)language=(?<cc>[A-Za-z]{2,3}-[A-Za-z0-9]{2,4}(-[A-Za-z]{2}){0,1})";
@@ -93,6 +96,18 @@ namespace DotNetNuke.Entities.Urls
             return friendlyPath;
         }
 
+        /// <summary>
+        /// Builds and refines a friendly URL for a tab (page), while collecting diagnostic messages.
+        /// </summary>
+        /// <param name="tab">The tab (page) metadata used to resolve portal and tab context.</param>
+        /// <param name="path">The original incoming path to transform.</param>
+        /// <param name="pageName">The page name used during friendly URL/query-string generation.</param>
+        /// <param name="httpAlias">The requested HTTP alias.</param>
+        /// <param name="ignoreCustomRedirects">Whether custom redirect rules should be ignored during URL improvement.</param>
+        /// <param name="settings">Friendly URL settings controlling generation and normalization behavior.</param>
+        /// <param name="messages">Output list of informational/diagnostic messages produced during processing.</param>
+        /// <param name="parentTraceId">Trace correlation ID passed to deeper URL-improvement logic.</param>
+        /// <returns>The final friendly URL path.</returns>
         internal static string ImprovedFriendlyUrlWithMessages(
             TabInfo tab,
             string path,
@@ -142,6 +157,11 @@ namespace DotNetNuke.Entities.Urls
             return friendlyPath;
         }
 
+        /// <summary>
+        /// Gets the appropriate culture code for a given path.
+        /// </summary>
+        /// <param name="path">The path to check.</param>
+        /// <returns>The culture code if found or an empty sttring otherwise.</returns>
         internal static string GetCultureOfPath(string path)
         {
             string code = string.Empty;
@@ -165,6 +185,13 @@ namespace DotNetNuke.Entities.Urls
             return code;
         }
 
+        /// <summary>
+        /// Attempts to lowercase a url if it is allowed to do so (depending on settings).
+        /// </summary>
+        /// <param name="tab">The information about the page.</param>
+        /// <param name="url">The url to lowercase.</param>
+        /// <param name="settings">The firendly url settings to use.</param>
+        /// <returns>A potentially lowercased url.</returns>
         internal static string ForceLowerCaseIfAllowed(TabInfo tab, string url, FriendlyUrlSettings settings)
         {
             // 606 : include regex to stop lower case in certain circumstances
@@ -770,13 +797,14 @@ namespace DotNetNuke.Entities.Urls
                                     }
 
                                     // Rewrite into URL, contains only alphanumeric and the % or space
+                                    var queryPair = BuildNormalizedQueryPair(key, valueBuilder.ToString());
                                     if (queryStringSpecialChars.Length == 0)
                                     {
-                                        queryStringSpecialChars = $"{key}={valueBuilder}";
+                                        queryStringSpecialChars = queryPair;
                                     }
                                     else
                                     {
-                                        queryStringSpecialChars = $"{queryStringSpecialChars}&{key}={valueBuilder}";
+                                        queryStringSpecialChars = $"{queryStringSpecialChars}&{queryPair}";
                                     }
 
                                     pathToAppend = string.Empty;
@@ -794,13 +822,14 @@ namespace DotNetNuke.Entities.Urls
                     {
                         if (pair.Length == 2)
                         {
+                            var queryPair = BuildNormalizedQueryPair(pair[0], pair[1]);
                             if (queryStringSpecialChars.Length == 0)
                             {
-                                queryStringSpecialChars = $"{pair[0]}={pair[1]}";
+                                queryStringSpecialChars = queryPair;
                             }
                             else
                             {
-                                queryStringSpecialChars = $"{queryStringSpecialChars}&{pair[0]}={pair[1]}";
+                                queryStringSpecialChars = $"{queryStringSpecialChars}&{queryPair}";
                             }
                         }
                     }
@@ -1466,6 +1495,13 @@ namespace DotNetNuke.Entities.Urls
             }
 
             return friendlyPath;
+        }
+
+        private static string BuildNormalizedQueryPair(string key, string value)
+        {
+            var decodedKey = HttpUtility.UrlDecode(key) ?? string.Empty;
+            var decodedValue = HttpUtility.UrlDecode(value) ?? string.Empty;
+            return $"{HttpUtility.UrlEncode(decodedKey)}={HttpUtility.UrlEncode(decodedValue)}";
         }
     }
 }

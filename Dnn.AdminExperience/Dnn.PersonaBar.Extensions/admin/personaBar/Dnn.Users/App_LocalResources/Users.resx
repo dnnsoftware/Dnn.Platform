@@ -144,6 +144,9 @@
   <data name="Add.Text" xml:space="preserve">
     <value>Add</value>
   </data>
+  <data name="AddPortalPlaceHolder.Text" xml:space="preserve">
+    <value>Begin typing to add a portal to this user.</value>
+  </data>
   <data name="AddRolePlaceHolder.Text" xml:space="preserve">
     <value>Begin typing to add a role to this user.</value>
   </data>
@@ -209,6 +212,9 @@
   </data>
   <data name="Delete.Text" xml:space="preserve">
     <value>Delete</value>
+  </data>
+  <data name="DeletePortal.Confirm" xml:space="preserve">
+    <value>Are you sure you want to remove '{1}' from the '{0}' portal?</value>
   </data>
   <data name="DeleteRole.Confirm" xml:space="preserve">
     <value>Are you sure you want to remove the '{0}' role from '{1}'?</value>
@@ -303,6 +309,9 @@
   <data name="ManageProfile.title" xml:space="preserve">
     <value>Profile Settings</value>
   </data>
+  <data name="ManagePortals.title" xml:space="preserve">
+    <value>User Portals</value>
+  </data>
   <data name="ManageRoles.title" xml:space="preserve">
     <value>User Roles</value>
   </data>
@@ -315,8 +324,26 @@
   <data name="Never.Text" xml:space="preserve">
     <value>Never</value>
   </data>
+  <data name="NoPortals.Text" xml:space="preserve">
+    <value>No portals found.</value>
+  </data>
   <data name="NoRoles.Text" xml:space="preserve">
     <value>No roles found.</value>
+  </data>
+  <data name="Portal.Header" xml:space="preserve">
+    <value>Portal</value>
+  </data>
+  <data name="PortalNotFound.Text" xml:space="preserve">
+    <value>Portal not found.</value>
+  </data>
+  <data name="Portals.Title" xml:space="preserve">
+    <value>Portals</value>
+  </data>
+  <data name="portalsPageInfoText.Text" xml:space="preserve">
+    <value>Page {0} of {1}</value>
+  </data>
+  <data name="portalsSummaryText.Text" xml:space="preserve">
+    <value>Showing {0}-{1} of {2}</value>
   </data>
   <data name="OptionUnavailable.Text" xml:space="preserve">
     <value>Reset Password option is currently unavailable.</value>
@@ -530,6 +557,9 @@
   </data>
   <data name="UsernameNotUnique.Text" xml:space="preserve">
     <value>Username must be unique.</value>
+  </data>
+  <data name="UserAlreadyInPortal.Text" xml:space="preserve">
+    <value>The user is already a member of this portal.</value>
   </data>
   <data name="UserNotFound.Text" xml:space="preserve">
     <value>User not found.</value>

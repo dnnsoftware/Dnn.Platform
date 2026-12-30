@@ -136,51 +136,121 @@
 
 .dnn-servers-tab-panel .dnn-servers-info-panel-big {
   &.logsTab {
-    .log-file-display {
-      white-space: pre-wrap;
+    .log-file-table {
+      width: 100%;
+      border-collapse: collapse;
+
+      th, td {
+        border-bottom: 1px solid @alto;
+        padding: 12px 6px;
+        text-align: start;
+        overflow-wrap: anywhere;
+      }
     }
 
-    .track-horizontal {
-      display: none;
-    }
-    .dnn-label {
-      width: auto;
-      margin-top: 8px;
-    }
-    .leftPane {
-      margin-bottom: 15px;
-    }
-    .dnn-ui-common-input-group {
-      padding: 0px;
-    }
-    .dnn-ui-common-multi-line-input {
-      height: 400px;
-      overflow-y: hidden;
-    }
-    .dnn-dropdown {
-      width: 70%;
-    }
-    .dnn-ui-common-input-group .title label {
-      text-transform: none;
+    .log-file-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+
+      > button, > a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: @rollingStone;
+        cursor: pointer;
+
+        &:hover, &:focus-visible {
+          color: @thunder;
+        }
+
+        &:focus-visible {
+          outline: 2px solid @curiousBlue;
+          outline-offset: 1px;
+        }
+      }
+
+      svg {
+        width: 18px;
+        height: 18px;
+        display: block;
+        fill: currentColor;
+      }
     }
 
-    .logHeader-wrapper {
-      font-weight: bold;
-      .logHeader-type {
-        width: 20%;
-        float: left;
+    .log-preview-dialog {
+      --log-preview-gutter: clamp(12px, 4vmin, 40px);
+      position: fixed;
+      inset: 0;
+      box-sizing: border-box;
+      width: calc(100% - 2 * var(--log-preview-gutter));
+      height: calc(100% - 2 * var(--log-preview-gutter));
+      max-width: none;
+      max-height: none;
+      margin: auto;
+      padding: 0;
+      border: 1px solid @alto;
+      border-radius: 4px;
+      background: @white;
+      color: @thunder;
+      overflow: hidden;
+
+      &[open] {
+        display: flex;
+        flex-direction: column;
       }
-      .logHeader-filename {
-        width: 35%;
-        float: left;
+
+      &::backdrop {
+        background: rgba(0, 0, 0, 0.45);
       }
-      .logHeader-date {
-        width: 35%;
-        float: left;
+
+      .log-preview-header {
+        display: flex;
+        flex: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 16px;
+        border-bottom: 1px solid @alto;
+
+        h2 {
+          min-width: 0;
+          margin: 0;
+          font-size: 1.125rem;
+          overflow-wrap: anywhere;
+        }
+
+        .log-file-actions {
+          flex: none;
+        }
       }
-      .logHeader-size {
-        width: 10%;
-        float: left;
+
+      .log-preview-copy-status:not(:empty) {
+        padding: 8px 16px;
+      }
+
+      .log-preview-body {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        padding: 16px;
+
+        .log-preview-warning {
+          margin-block-end: 12px;
+        }
+
+        pre {
+          margin: 0;
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+          font-family: monospace;
+        }
       }
     }
   }
