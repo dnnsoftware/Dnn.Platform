@@ -282,18 +282,22 @@ async function packageFiles(): Promise<void> {
   const stagingDir = `${artifactsDir}/staging`;
   ensureEmptyDirectory(stagingDir);
   
+  // Glob patterns require forward slashes, even on Windows
+  const skinGlob = normalizePath(skinDist);
+  const containersGlob = normalizePath(containersDist);
+
   // Skin resources
   console.log("Packaging skin resources...");
   var skinResources = await glob(
       [
-          `${skinDist}/css/**/*`,
-          `${skinDist}/fonts/**/*`,
-          `${skinDist}/js/**/*`,
-          `${skinDist}/menus/**/*`,
-          `${skinDist}/patials/**/*`,
-          `${skinDist}/**/*.ascx`,
-          `${skinDist}/**/*.xml`,
-          `${skinDist}/**/*.png`,
+          `${skinGlob}/css/**/*`,
+          `${skinGlob}/fonts/**/*`,
+          `${skinGlob}/js/**/*`,
+          `${skinGlob}/menus/**/*`,
+          `${skinGlob}/patials/**/*`,
+          `${skinGlob}/**/*.ascx`,
+          `${skinGlob}/**/*.xml`,
+          `${skinGlob}/**/*.png`,
       ],
       { nodir: true }
   );
@@ -312,7 +316,7 @@ async function packageFiles(): Promise<void> {
   console.log("Packaging container resources...");
   var containerResources = await glob(
       [
-          `${containersDist}/**/*`,
+          `${containersGlob}/**/*`,
       ],
       { nodir: true }
   );
@@ -331,9 +335,9 @@ async function packageFiles(): Promise<void> {
   console.log("Packaging root files...");
   var rootResources = await glob(
       [
-          `${skinDist}/*.png`,
-          `${skinDist}/*.txt`,
-          `${skinDist}/*.dnn`,
+          `${skinGlob}/*.png`,
+          `${skinGlob}/*.txt`,
+          `${skinGlob}/*.dnn`,
       ],
       { nodir: true }
   );
