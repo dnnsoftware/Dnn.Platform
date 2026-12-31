@@ -531,9 +531,9 @@ namespace DotNetNuke.Services.Social.Messaging.Scheduler
             var emailBodyItemTemplate = GetEmailBodyItemTemplate(portalSettings, defaultLanguage);
 
             var author = UserController.Instance.GetUser(message.PortalID, message.SenderUserID);
-            var user = UserController.GetUserByEmail(portalSettings.PortalId, portalSettings.Email);
-            var fromAddress = (user != null)
-                ? $"{user.DisplayName} < {portalSettings.Email} >"
+            var fromName = Mail.GetFromName(portalSettings, portalSettings.Email);
+            var fromAddress = (fromName != null)
+                ? $"{fromName} < {portalSettings.Email} >"
                 : portalSettings.Email;
             var toAddress = toUser.Email;
 
